@@ -224,10 +224,10 @@ const narrativeHeadlines: Record<CaseStudyData['id'], [string, string, string]> 
 }
 
 const coachCubProof: ScrollChapter['art'][] = [
-  { src: coachPlanner, alt: 'Training planner with a sample youth session and an upcoming training', companion: { src: coachGamePlan, alt: 'Sample game plan with a starting lineup' }, caption: 'CoachCub public product preview · planning and game preparation', product: true, screens: true },
-  { src: playerTracker, alt: 'Sample player game-stat tracker with scoring and activity controls', companion: { src: coachGameNumbers, alt: 'Sample completed game with team and player numbers' }, caption: 'CoachCub public product preview · recording activity and game numbers', product: true, screens: true },
-  { src: parentTrainings, alt: 'Sample parent view of upcoming trainings and practice ideas', companion: { src: parentGameDay, alt: 'Sample parent view of upcoming games and game-day details' }, caption: 'CoachCub public product preview · training and game-day context', product: true, screens: true },
-  { src: playerBadges, alt: 'CoachCub child mascot and milestone view', companion: { src: parentSeasonReport, alt: 'Sample parent season report with skills and milestones' }, caption: 'CoachCub public product preview · child development and season reflection', product: true, screens: true },
+  { src: coachPlanner, alt: 'Training planner with a sample youth session and an upcoming training', companion: { src: coachGamePlan, alt: 'Sample game plan with a starting lineup' }, caption: 'Public product preview · planning', product: true, screens: true },
+  { src: playerTracker, alt: 'Sample player game-stat tracker with scoring and activity controls', companion: { src: coachGameNumbers, alt: 'Sample completed game with team and player numbers' }, caption: 'Public product preview · game activity', product: true, screens: true },
+  { src: parentTrainings, alt: 'Sample parent view of upcoming trainings and practice ideas', companion: { src: parentGameDay, alt: 'Sample parent view of upcoming games and game-day details' }, caption: 'Public product preview · parent context', product: true, screens: true },
+  { src: playerBadges, alt: 'CoachCub child mascot and milestone view', companion: { src: parentSeasonReport, alt: 'Sample parent season report with skills and milestones' }, caption: 'Public product preview · player progress', product: true, screens: true },
   { src: coachCubPoster, alt: 'CoachCub product overview with the app and its youth basketball identity', caption: 'CoachCub public beta · original product visual', product: true },
 ]
 
@@ -239,7 +239,7 @@ function narrativeFor(study: CaseStudyData): ScrollChapter[] {
   ]
   study.steps.forEach((step, index) => {
     chapters.push({
-      label: study.stepsHeading ?? 'Design decision',
+      label: study.id === 'coachcub' ? ['01 · Plan', '02 · Court', '03 · Parents', '04 · Growth', '05 · Club beta'][index] : study.stepsHeading ?? 'Design decision',
       headline: step.title,
       text: step.text,
       art: study.id === 'coachcub'

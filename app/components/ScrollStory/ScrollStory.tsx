@@ -195,7 +195,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
         // Mobile product proof is a real separate visual row. Reserve its minimum
         // space before dividing text, so screenshots and semantic copy cannot overlap.
         const rowGap = parseFloat(css.rowGap) || 0
-        const proofSpace = page.hasAttribute('data-screen-page') && window.innerWidth <= 650 ? 100 + rowGap : 0
+        const proofSpace = page.hasAttribute('data-screen-page') && window.innerWidth <= 650 ? 128 + rowGap : 0
         const limit = page.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom)
           - chrome.offsetHeight - rowGap - proofSpace - T.fitTolerance
         let from = 0
