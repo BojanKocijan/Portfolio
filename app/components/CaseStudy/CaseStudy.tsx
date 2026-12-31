@@ -270,7 +270,7 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
       <SceneStage data-scene={study.id}>
         <SceneHead>
           <Index $accent={accent}>{chapter ? (chapter === 1 ? '04 — Case study · Chapter 01' : `Chapter 0${chapter} · ${study.status === 'archived' ? 'Archived experiment' : 'Concept'}`) : `${study.index} — Case study`}</Index>
-          <Name as={chapter && chapter > 1 ? 'h3' : 'h2'} id={chapter === 1 ? 'home-remodeling-title' : undefined} ref={nameRef}>{chapter === 1 ? 'FrankBeam — Home Remodeling Ecosystem' : chapter === 3 ? 'FrankBeam: contractor workflow' : study.name}</Name>
+          <Name as={chapter && chapter > 1 ? 'h3' : 'h2'} id={chapter === 1 ? 'home-remodeling-title' : undefined} aria-label={chapter === 1 ? 'FrankBeam — Home Remodeling Ecosystem' : undefined} ref={nameRef}>{chapter === 1 ? <>FrankBeam<span>Home Remodeling Ecosystem</span></> : chapter === 3 ? 'FrankBeam: contractor workflow' : study.name}</Name>
           <Tagline>{chapter === 1 ? 'One remodeling journey: visual outcome, planning, delivery and payment.' : study.tagline}</Tagline>
           <Role>{chapter === 1 ? 'Room Transformations · Visual outcome · Archived umbrella vision' : study.role}</Role>
           {study.note && <Note>{study.note}</Note>}
@@ -291,10 +291,10 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
           </SceneVisual>
         )}
         <SceneMetric>
-          <Fact $accent={accent}><strong>{study.scale.value}</strong><span>{study.scale.label}</span></Fact>
+          <Fact $accent={accent}><strong>{study.scale.value}</strong><span>{chapter === 1 ? 'Connected explorations: visual outcome, planning, contractor workflow' : study.scale.label}</span></Fact>
           {study.url && (
             <Visit $accent={accent} href={study.url} target="_blank" rel="noopener noreferrer">
-              {study.linkLabel ?? `Visit ${study.url.replace('https://', '')}`} ↗
+              {chapter === 1 ? 'Open Room Transformations prototype' : study.linkLabel ?? `Visit ${study.url.replace('https://', '')}`} ↗
             </Visit>
           )}
         </SceneMetric>

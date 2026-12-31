@@ -158,6 +158,7 @@ export const Name = styled.h2`
   letter-spacing: -0.085em;
   text-shadow: .018em .027em 0 #465264, .035em .047em 0 #202b3c, .055em .07em .05em #000a;
   overflow-wrap: break-word;
+  > span { display: block; margin-top: .18em; font-size: .45em; line-height: 1.15; letter-spacing: -.035em; text-shadow: none; }
 
   @media (min-width: 960px) {
     font-size: clamp(4rem, 7.6vw, 9rem);
@@ -470,11 +471,11 @@ export const RoomShowcase = styled.div`
   display: grid;
   min-width: 0;
   background: #171412;
-  @media (min-width: 900px) { grid-template-columns: minmax(0, 3.2fr) minmax(220px, 1fr); align-items: stretch; }
+  @media (min-width: 900px) { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); align-items: center; }
 `
 
 export const RoomFrame = styled.figure`
-  position: relative; margin: 0; min-width: 0; aspect-ratio: 16 / 9;
+  position: relative; margin: 0; width: 100%; min-width: 0; min-height: 0; overflow: hidden; aspect-ratio: 16 / 9;
   background: #100e0d;
   img { display: block; width: 100%; height: 100%; object-fit: contain; }
 `
@@ -486,7 +487,7 @@ export const RoomCaption = styled.figcaption`
 `
 
 export const RoomChoices = styled.div`
-  padding: clamp(20px, 3vw, 40px); display: grid; align-content: center; gap: 14px;
+  padding: clamp(18px, 2.4vw, 36px); min-width: 0; display: grid; align-content: center; gap: 14px;
   p { color: #f7f0e5; font: 600 clamp(1.4rem, 3vw, 2.4rem)/1.1 ${fonts.display}; letter-spacing: -.04em; }
   small { color: #d6c7bb; font-size: .9rem; }
   @media (max-width: 899px) { grid-template-columns: repeat(2, minmax(0, 1fr)); p, small { grid-column: 1 / -1; } }
