@@ -1,5 +1,5 @@
 import styled, { keyframes } from 'styled-components'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { colors, fonts } from '../../theme'
 
 const pulse = keyframes`
@@ -28,7 +28,7 @@ export const Rail = styled.div`
   @media (max-width: 600px) { display: none; }
 `
 
-export const Context = styled(motion.div)<{ $accent: string }>`
+export const Context = styled(m.div)<{ $accent: string }>`
   padding: 10px ${gutter}; background: #090d13e8; backdrop-filter: blur(14px);
   border-bottom: 1px solid ${colors.line}; font: 600 .95rem ${fonts.display};
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -179,7 +179,7 @@ export const Tagline = styled.p`
   max-width: 25ch;
 `
 
-export const Visit = styled(motion.a)<{ $accent: string }>`
+export const Visit = styled(m.a)<{ $accent: string }>`
   display: inline-flex;
   align-items: center;
   min-height: 48px;
@@ -405,7 +405,7 @@ export const Track = styled.div`
   overflow: hidden;
 `
 
-export const Fill = styled(motion.div)<{ $accent: string }>`
+export const Fill = styled(m.div)<{ $accent: string }>`
   height: 100%;
   width: 100%;
   border-radius: inherit;
@@ -413,7 +413,7 @@ export const Fill = styled(motion.div)<{ $accent: string }>`
   transform-origin: 0 50%;
 `
 
-export const Badge = styled(motion.div)<{ $accent: string }>`
+export const Badge = styled(m.div)<{ $accent: string }>`
   justify-self: start;
   padding: 10px 18px;
   border-radius: 999px;
@@ -423,7 +423,7 @@ export const Badge = styled(motion.div)<{ $accent: string }>`
   font-weight: 700;
 `
 
-export const Line = styled(motion.div)`
+export const Line = styled(m.div)`
   display: flex;
   justify-content: space-between;
   align-items: center;

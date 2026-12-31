@@ -1,5 +1,5 @@
 import styled, { css, keyframes } from 'styled-components'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { colors, fonts } from '../../theme'
 
 const scroll = keyframes`
@@ -16,7 +16,7 @@ export const Section = styled.section`
   padding: 0 clamp(20px, 5vw, 72px);
 `
 
-export const Glow = styled(motion.div)`
+export const Glow = styled(m.div)`
   position: absolute;
   top: 0;
   left: 0;
@@ -46,7 +46,7 @@ export const Content = styled.div`
   margin: auto;
 `
 
-export const Eyebrow = styled(motion.p)`
+export const Eyebrow = styled(m.p)`
   display: inline-flex;
   align-self: flex-start;
   align-items: center;
@@ -85,7 +85,7 @@ export const Mask = styled.span`
   padding: 0 0.08em 0.19em 0;
 `
 
-export const Word = styled(motion.span)<{ $accent: boolean }>`
+export const Word = styled(m.span)<{ $accent: boolean }>`
   display: inline-block;
   ${({ $accent }) =>
     $accent &&
@@ -94,7 +94,7 @@ export const Word = styled(motion.span)<{ $accent: boolean }>`
     `}
 `
 
-export const Intro = styled(motion.p)`
+export const Intro = styled(m.p)`
   max-width: min(620px, 70%);
   margin-top: 26px;
   @media (max-width: 680px) { max-width: 100%; }
@@ -102,7 +102,7 @@ export const Intro = styled(motion.p)`
   color: ${colors.muted};
 `
 
-export const Cta = styled(motion.a)`
+export const Cta = styled(m.a)`
   align-self: flex-start;
   margin-top: 28px;
   padding: 16px 28px;

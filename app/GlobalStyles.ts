@@ -42,6 +42,9 @@ export const GlobalStyles = createGlobalStyle`
       img[data-depth] { animation: editorial-depth linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
     }
   }
+  html[data-motion="off"] { scroll-behavior: auto; scroll-snap-type: none; }
+  html[data-motion="off"] img[data-depth] { animation: none !important; transform: none !important; }
+  html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; scroll-snap-type: none; }
     img[data-depth] { animation: none !important; transform: none !important; }

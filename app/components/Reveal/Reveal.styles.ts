@@ -1,4 +1,4 @@
 import styled from 'styled-components'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 
-export const Wrap = styled(motion.div)``
+export const Wrap = styled(m.div)``

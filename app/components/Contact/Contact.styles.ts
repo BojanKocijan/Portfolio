@@ -1,5 +1,5 @@
 import styled from 'styled-components'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { colors, fonts } from '../../theme'
 
 export const Section = styled.section`
@@ -30,7 +30,7 @@ export const Actions = styled.div`
   margin-top: 40px;
 `
 
-export const Button = styled(motion.a)<{ $primary?: boolean }>`
+export const Button = styled(m.a)<{ $primary?: boolean }>`
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -1,8 +1,8 @@
 import styled from 'styled-components'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { colors } from '../../theme'
 
-export const Bar = styled(motion.div)`
+export const Bar = styled(m.div)`
   position: fixed;
   inset: 0 0 auto 0;
   height: 3px;

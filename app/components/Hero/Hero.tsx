@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useMotionOn } from '../../MotionRoot'
 import type { PointerEvent } from 'react'
 import portrait from '../../assets/bojan.jpg'
 import { profile } from '../../content'
@@ -8,7 +8,7 @@ import { Content, Cta, Eyebrow, Glow, HeroArt, HeroFact, Intro, Letter, Mask, Pr
 import type { Point } from './Hero.types'
 
 export function Hero() {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = !useMotionOn()
   const [pos, setPos] = useState<Point>({ x: 500, y: -100 })
 
   const follow = (e: PointerEvent<HTMLElement>) => {
