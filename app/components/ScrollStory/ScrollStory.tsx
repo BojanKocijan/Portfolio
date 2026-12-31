@@ -155,6 +155,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
   const deck = useRef<HTMLDivElement>(null)
   const measure = useRef<HTMLDivElement>(null)
   const busy = useRef(0)
+  const engaged = useRef(false)
   const live = useRef({ index, slides, motion, flow })
   live.current = { index, slides, motion, flow }
 
@@ -221,6 +222,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
     setPreviousNumber(String(offset + old.chapter + 1).padStart(2, '0'))
     setWay(direction)
     busy.current = performance.now() + (current.motion ? T.duration * 1000 : T.reducedLock)
+    engaged.current = true
     live.current = { ...current, index: to }
     setIndex(to)
     return true
@@ -229,13 +231,40 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
   useEffect(() => {
     const stage = deck.current
     if (!stage) return
-    const aligned = () => {
-      if (live.current.flow) return false
+    const geometry = () => {
+      if (live.current.flow) return null
+      const viewport = window.visualViewport
+      // Browser toolbar changes resize the visual viewport, and its origin need not equal
+      // the layout viewport's origin. Never capture a zoomed-in reader's native pans.
+      if (viewport && Math.abs(viewport.scale - 1) > 0.01) return null
+      const top = viewport?.offsetTop ?? 0
+      const bottom = top + (viewport?.height ?? window.innerHeight)
+      const header = document.querySelector<HTMLElement>('[data-portfolio-nav]')
+      const readingTop = Math.max(top, header?.getBoundingClientRect().bottom ?? top)
       const box = stage.getBoundingClientRect()
-      const nav = document.querySelector<HTMLElement>('body > #root > header, header')
-      const top = nav?.getBoundingClientRect().bottom ?? 0
-      const bottom = window.visualViewport?.height ?? window.innerHeight
-      return Math.abs(box.top - top) <= T.alignTolerance && box.bottom <= bottom + T.alignTolerance
+      const available = bottom - readingTop
+      if (available <= 0) return null
+      return { top: readingTop, bottom, box, available, offset: box.top - readingTop }
+    }
+    const alignment = () => {
+      const g = geometry()
+      if (!g) return null
+      const { top: readingTop, bottom, box, available, offset } = g
+      const tolerance = Math.max(T.alignTolerance, Math.min(T.entryTolerance, available * T.entryFraction))
+      const visible = Math.max(0, Math.min(box.bottom, bottom) - Math.max(box.top, readingTop))
+      // Accept a nearly aligned, substantially visible deck when proximity snapping or toolbar
+      // movement leaves it a little off. Do not hijack a gesture merely passing a distant deck.
+      if (Math.abs(offset) > tolerance || visible < Math.min(box.height, available) - tolerance) return null
+      return { offset }
+    }
+    const alignStage = () => {
+      const position = alignment()
+      if (!position) return false
+      // A captured gesture settles the current deck, rather than scrolling the document
+      // past it. At either boundary the caller does not capture, so ordinary page scroll wins.
+      if (Math.abs(position.offset) > 1) window.scrollTo({ top: window.scrollY + position.offset, behavior: 'instant' })
+      engaged.current = true
+      return true
     }
     const canStep = (direction: Way) => {
       const { index, slides } = live.current
@@ -244,7 +273,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
 
     let wheelAt = -Infinity, wheelDelta = 0, wheelCaptured = false, wheelDone = false
     const wheel = (event: WheelEvent) => {
-      if (!aligned() || event.ctrlKey || interactive(event.target) || selectedText()) return
+      if (!alignment() || event.ctrlKey || interactive(event.target) || selectedText()) return
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
       const now = performance.now()
       const rested = now - wheelAt > T.gestureRest
@@ -254,7 +283,8 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1)
       if (!delta) return
       const direction = delta > 0 ? 1 : -1
-      if (!wheelCaptured && !canStep(direction) && now >= busy.current) return
+      if (!wheelCaptured && !canStep(direction) && now >= busy.current) { engaged.current = false; return }
+      if (!wheelCaptured && !alignStage()) return
       wheelCaptured = true
       event.preventDefault()
       if (now < busy.current) { wheelDone = true; return }
@@ -267,7 +297,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
 
     let touch: { x: number; y: number; captured: boolean; direction?: Way } | null = null
     const start = (event: TouchEvent) => {
-      if (!aligned() || event.touches.length !== 1 || interactive(event.target) || selectedText()) { touch = null; return }
+      if (!alignment() || event.touches.length !== 1 || interactive(event.target) || selectedText()) { touch = null; return }
       touch = { x: event.touches[0].clientX, y: event.touches[0].clientY, captured: false }
     }
     const move = (event: TouchEvent) => {
@@ -277,10 +307,13 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
       const primary = Math.abs(dy) >= Math.abs(dx) ? dy : dx
       if (Math.abs(primary) < T.touchIntent) return
       const direction = primary < 0 ? 1 : -1
-      if (!touch.captured && !canStep(direction) && performance.now() >= busy.current) { touch = null; return }
+      if (!touch.captured && !canStep(direction) && performance.now() >= busy.current) { touch = null; engaged.current = false; return }
+      // If WebKit has already claimed the gesture for native scroll, do not advance
+      // a slide as well. Capture the first meaningful motion while cancellation is allowed.
+      if (!event.cancelable || (!touch.captured && !alignStage())) { touch = null; return }
       touch.captured = true
       touch.direction = direction
-      if (event.cancelable) event.preventDefault()
+      event.preventDefault()
     }
     const end = (event: TouchEvent) => {
       const started = touch
@@ -295,12 +328,47 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
       }
     }
     const cancel = () => { touch = null }
+    // A mobile toolbar appearing/disappearing changes every earlier section's height.
+    // Keep an actively entered deck aligned across this reflow, even with reduced motion
+    // (where native snap is intentionally disabled). An ordinary scroll or outward
+    // boundary gesture relinquishes this anchor immediately.
+    const viewportSize = () => `${window.innerWidth}:${window.visualViewport?.height ?? window.innerHeight}:${window.visualViewport?.offsetTop ?? 0}`
+    let lastSize = viewportSize()
+    let lastScroll = window.scrollY
+    let resizeFrame = 0
+    const resized = () => {
+      const currentSize = viewportSize()
+      if (currentSize === lastSize) return
+      lastSize = currentSize
+      if (!engaged.current) return
+      cancelAnimationFrame(resizeFrame)
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0
+        if (!engaged.current) return
+        const position = geometry()
+        if (!position) { engaged.current = false; return }
+        if (Math.abs(position.offset) > 1) window.scrollTo({ top: window.scrollY + position.offset, behavior: 'instant' })
+        lastScroll = window.scrollY
+      })
+    }
+    const scrolled = () => {
+      const changed = Math.abs(window.scrollY - lastScroll) > 1
+      lastScroll = window.scrollY
+      if (engaged.current && changed && !resizeFrame && viewportSize() === lastSize && !alignment()) engaged.current = false
+    }
+    window.addEventListener('resize', resized)
+    window.visualViewport?.addEventListener('resize', resized)
+    window.addEventListener('scroll', scrolled, { passive: true })
     stage.addEventListener('wheel', wheel, { passive: false })
     stage.addEventListener('touchstart', start, { passive: true })
     stage.addEventListener('touchmove', move, { passive: false })
     stage.addEventListener('touchend', end, { passive: false })
     stage.addEventListener('touchcancel', cancel)
     return () => {
+      cancelAnimationFrame(resizeFrame)
+      window.removeEventListener('resize', resized)
+      window.visualViewport?.removeEventListener('resize', resized)
+      window.removeEventListener('scroll', scrolled)
       stage.removeEventListener('wheel', wheel)
       stage.removeEventListener('touchstart', start)
       stage.removeEventListener('touchmove', move)
@@ -326,7 +394,10 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
           if (event.repeat || interactive(event.target) || flow) return
           const direction = ['ArrowDown', 'ArrowRight', 'PageDown'].includes(event.key) ? 1
             : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(event.key) ? -1 : undefined
-          if (direction && step(direction)) event.preventDefault()
+          if (direction) {
+            if (step(direction)) event.preventDefault()
+            else if (performance.now() >= busy.current) engaged.current = false
+          }
         }}>
         <span className="story-sr" id={`${world}-swipe-help`}>Swipe or scroll to turn one slide. You can also use the arrow or page keys. Continue scrolling at the start or end to leave this case study.</span>
         {flow ? slides.map((slide, at) => page(slide, at)) : (
