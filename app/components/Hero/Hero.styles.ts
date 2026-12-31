@@ -72,9 +72,9 @@ export const Title = styled.h1`
   font-size: clamp(3.4rem, 8vw, 8.5rem);
   font-weight: 900;
   line-height: 0.98;
-  letter-spacing: -0.066em;
+  letter-spacing: var(--portfolio-headline-tracking);
   max-width: 12ch;
-  @media (max-width: 390px) { font-size: clamp(2.8rem, 12.5vw, 3.4rem); }
+  @media (max-width: 390px) { font-size: clamp(2.42rem, 12.4vw, 3.4rem); max-width: 100%; }
   display: flex;
   flex-wrap: wrap;
   column-gap: 0.25em;
@@ -88,7 +88,7 @@ export const Mask = styled.span`
 
 export const Word = styled(m.span)<{ $accent: boolean }>`
   display: inline-block;
-  letter-spacing: -.075em;
+  letter-spacing: var(--portfolio-headline-tracking);
   ${({ $accent }) =>
     $accent &&
     css`

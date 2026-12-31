@@ -2,7 +2,7 @@
 .project-cut-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% center;z-index:-2}
 .project-cut-mask{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
 .project-cut-copy{position:absolute;top:calc(26px + var(--portfolio-safe-top));left:clamp(20px,5vw,72px);max-width:85%;color:#fafafa;background:#080d18cc;padding:10px 16px}
-.project-cut-copy h2{font-size:clamp(1.35rem,3vw,2.4rem);line-height:1.12;letter-spacing:-.045em;font-family:var(--portfolio-headline-font);font-weight:900;font-synthesis:none;overflow-wrap:anywhere}
+.project-cut-copy h2{font-size:clamp(1.35rem,3vw,2.4rem);line-height:1.12;letter-spacing:var(--portfolio-headline-tracking);word-spacing:var(--portfolio-headline-word-space);font-family:var(--portfolio-headline-font);font-weight:900;font-synthesis:none;overflow-wrap:anywhere}
 .project-cut-copy p:first-child{color:var(--project-accent);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
 .project-cut-copy p:last-child{font-size:clamp(.85rem,1.35vw,1.1rem);margin-top:5px}
 .project-cut-caption,.project-backdrop figcaption{position:absolute;right:clamp(14px,4vw,60px);bottom:calc(12px + var(--portfolio-safe-bottom));font-size:.75rem;color:#e3e7ed;background:#080d18cc;padding:5px 10px;max-width:90%;z-index:2}

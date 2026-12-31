@@ -163,10 +163,14 @@ export const Name = styled.h2`
   font-weight: 900;
   font-size: clamp(3.1rem, 9.5vw, 9rem);
   line-height: 1;
-  letter-spacing: -0.085em;
+  letter-spacing: var(--portfolio-headline-tracking);
   overflow-wrap: break-word;
   [data-scene="frankbeam"] & { font-size: clamp(2.8rem, 5.2vw, 6.7rem); }
-  > .case-subtitle { display: block; margin-top: .18em; font-size: .45em; line-height: 1.15; letter-spacing: -.035em; }
+  > .case-subtitle { display: block; margin-top: .18em; font-size: .45em; line-height: 1.15; letter-spacing: -.02em; }
+  @media (max-width: 390px) {
+    font-size: clamp(2.55rem, 11vw, 3.2rem);
+    [data-scene="frankbeam"] & { font-size: clamp(2.55rem, 11vw, 3.2rem); }
+  }
 
   @media (min-width: 960px) {
     font-size: clamp(4rem, 7.6vw, 9rem);

@@ -41,7 +41,8 @@ export const Title = styled.h2`
   font-weight: 900;
   font-size: clamp(2.9rem, 6vw, 6rem);
   line-height: 1.08;
-  letter-spacing: -0.07em;
+  letter-spacing: var(--portfolio-headline-tracking);
+  @media (max-width: 390px) { font-size: clamp(2.15rem, 11vw, 2.9rem); }
 `
 
 export const Text = styled.p`

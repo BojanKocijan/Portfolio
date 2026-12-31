@@ -4,6 +4,14 @@ import { caseStudies, type CaseStudyData } from '../../content'
 import { ease } from '../../theme'
 import coachCubMontage from '../../assets/coachcub-montage.jpg'
 import coachCubPoster from '../../assets/coachcub-overview.jpg'
+import coachPlanner from '../../assets/coachcub-coach-planner.webp'
+import coachGamePlan from '../../assets/coachcub-coach-game-plan.webp'
+import coachGameNumbers from '../../assets/coachcub-coach-game-numbers.webp'
+import playerTracker from '../../assets/coachcub-player-tracker.webp'
+import parentTrainings from '../../assets/coachcub-parent-trainings.webp'
+import parentGameDay from '../../assets/coachcub-parent-game-day.webp'
+import playerBadges from '../../assets/coachcub-player-badges.webp'
+import parentSeasonReport from '../../assets/coachcub-parent-season-report.webp'
 import politicalHero from '../../assets/political-multiverse.webp'
 import atticBefore from '../../assets/attic-before.webp'
 import atticAfter from '../../assets/attic-after.webp'
@@ -208,30 +216,49 @@ function usePassed(ref: RefObject<HTMLElement | null>, offset: number) {
 
 const narrativeHeadlines: Record<CaseStudyData['id'], [string, string, string]> = {
   digitalai: ['Speed without losing control', 'Give designers more time to design', 'One governed workflow'],
-  coachcub: ['Training had three disconnected stories', 'Make the next training meaningful', 'Real development, not more screen time'],
+  coachcub: ['Training had three disconnected stories', 'Start with the next training', 'Real development, not more screen time'],
   politicalmultiverse: ['Beyond fixed conclusions', 'Let people explore the consequences', 'Independent judgment, informed by evidence'],
-  roomtransformations: ['A renovation is more than photographs', 'Show how the room gets there', 'From visual result to planning'],
-  remodo: ['Work is scattered across tools', 'One place to organise the renovation', 'Connect the plan to the people'],
+  roomtransformations: ['A renovation is more than photographs', 'Show how the room gets there', 'Next: what happens before the result?'],
+  remodo: ['Work is scattered across tools', 'One place to organise the renovation', 'Next: carry the work into payment'],
   frankbeam: ['From plan to payment, in fragments', 'Imagine the entire remodeling journey', 'A deliberate decision to move on'],
 }
+
+const journeyLabels: Record<CaseStudyData['id'], string[]> = {
+  digitalai: ['01 · Foundation', '02 · Governance', '03 · Contribution', '04 · Evidence'],
+  coachcub: ['01 · Plan', '02 · Court', '03 · Parents', '04 · Growth', '05 · Club beta'],
+  politicalmultiverse: ['01 · History', '02 · Future', '03 · Evidence', '04 · Reflection'],
+  roomtransformations: ['01 · Project', '02 · Costs', '03 · Results', '04 · Navigation'],
+  remodo: ['01 · Plan', '02 · Budget', '03 · People', '04 · Tools'],
+  frankbeam: ['01 · Work', '02 · Invoice', '03 · Payment', '04 · Product judgment'],
+}
+
+const coachCubProof: ScrollChapter['art'][] = [
+  { src: coachPlanner, alt: 'Training planner with a sample youth session and an upcoming training', companion: { src: coachGamePlan, alt: 'Sample game plan with a starting lineup' }, caption: 'Public product preview · planning', product: true, screens: true },
+  { src: playerTracker, alt: 'Sample player game-stat tracker with scoring and activity controls', companion: { src: coachGameNumbers, alt: 'Sample completed game with team and player numbers' }, caption: 'Public product preview · game activity', product: true, screens: true },
+  { src: parentTrainings, alt: 'Sample parent view of upcoming trainings and practice ideas', companion: { src: parentGameDay, alt: 'Sample parent view of upcoming games and game-day details' }, caption: 'Public product preview · parent context', product: true, screens: true },
+  { src: playerBadges, alt: 'CoachCub child mascot and milestone view', companion: { src: parentSeasonReport, alt: 'Sample parent season report with skills and milestones' }, caption: 'Public product preview · player progress', product: true, screens: true },
+  { src: coachCubPoster, alt: 'CoachCub product overview with the app and its youth basketball identity', caption: 'CoachCub public beta · original product visual', product: true },
+]
 
 function narrativeFor(study: CaseStudyData): ScrollChapter[] {
   const [problemHeadline, purposeHeadline, outcomeHeadline] = narrativeHeadlines[study.id]
   const chapters: ScrollChapter[] = [
-    { label: 'The problem', headline: problemHeadline, text: study.problem, art: study.id === 'digitalai' ? {src: projectVisual('digitalai')!.art, alt: 'Abstract geometric deployment paths', caption: 'Editorial illustration · not a product screenshot'} : undefined },
+    { label: 'The problem', headline: problemHeadline, text: study.problem, art: study.id === 'digitalai' ? {src: projectVisual('digitalai')!.art, alt: 'Abstract geometric deployment paths', caption: 'Editorial illustration · not a product screenshot'} : study.id === 'roomtransformations' ? { src: atticBefore, alt: 'Original photograph of the unfinished attic before renovation', caption: 'Original photograph · before renovation' } : undefined },
     { label: 'The purpose', headline: purposeHeadline, text: study.why },
   ]
   study.steps.forEach((step, index) => {
     chapters.push({
-      label: study.stepsHeading ?? 'Design decision',
+      label: journeyLabels[study.id][index] ?? study.stepsHeading ?? 'Design decision',
       headline: step.title,
       text: step.text,
-      art: study.id === 'coachcub' && index === 1
-        ? { src: coachCubPoster, alt: 'CoachCub product overview with the app and its youth basketball identity', caption: 'Original CoachCub product visual', position: 'center top', product: true }
-        : study.id === 'remodo' && index === 1
+      art: study.id === 'coachcub'
+        ? coachCubProof[index]
+        : study.id === 'remodo' && index === 0
           ? { src: remodoDashboard, alt: 'Actual empty sample workspace in ReMoDo', caption: 'Actual public demo · empty sample workspace', product: true }
         : study.id === 'frankbeam' && index === 1
           ? { src: frankInvoice, alt: 'Actual FrankBeam five-step invoice creation flow', caption: 'Actual FrankBeam demo · invoice creation', product: true }
+        : study.id === 'frankbeam' && index === 2
+          ? { src: frankDashboard, alt: 'Actual FrankBeam demo invoice preview with illustrative line items', caption: 'Actual FrankBeam demo · illustrative test invoice', product: true }
         : study.id === 'roomtransformations' && index === 2
           ? { src: atticAfter, alt: 'Finished attic with vaulted white ceiling and living space', caption: 'Original photograph · attic transformation' }
           : study.id === 'politicalmultiverse' && index === 1
