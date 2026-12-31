@@ -3,7 +3,18 @@ import { colors, fonts } from './theme'
 
 export const GlobalStyles = createGlobalStyle`
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  html {
+    --portfolio-nav-offset: calc(57px + env(safe-area-inset-top, 0px));
+    scroll-behavior: smooth; scroll-padding-top: var(--portfolio-nav-offset);
+    scroll-snap-type: y proximity;
+    -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+  }
+  @media (max-width: 600px) { html { --portfolio-nav-offset: calc(89px + env(safe-area-inset-top, 0px)); } }
+  main > section:not([data-case]):not(#home-remodeling), main [data-scene] {
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+    min-height: calc(100svh - var(--portfolio-nav-offset));
+  }
   body {
     color-scheme: dark;
     margin: 0;
@@ -15,8 +26,7 @@ export const GlobalStyles = createGlobalStyle`
     overflow-x: hidden;
     font-size: 17px;
   }
-  section[id] { scroll-margin-top: 72px; }
-  @media (max-width: 600px) { section[id] { scroll-margin-top: 104px; } }
+  section[id] { scroll-margin-top: 0; }
   h1, h2, h3, p, figure { margin: 0; }
   h1, h2, h3 { text-wrap: balance; }
   p, li { overflow-wrap: break-word; }
@@ -33,7 +43,7 @@ export const GlobalStyles = createGlobalStyle`
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
+    html { scroll-behavior: auto; scroll-snap-type: none; }
     img[data-depth] { animation: none !important; transform: none !important; }
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
   }

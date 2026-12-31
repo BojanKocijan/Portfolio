@@ -5,11 +5,14 @@ import { ease } from '../../theme'
 import coachCubMontage from '../../assets/coachcub-montage.jpg'
 import coachCubPoster from '../../assets/coachcub-overview.jpg'
 import politicalHero from '../../assets/political-multiverse.webp'
-import roomBefore from '../../assets/room-before.jpg'
-import roomAfter from '../../assets/room-after.jpg'
+import atticBefore from '../../assets/attic-before.webp'
+import atticAfter from '../../assets/attic-after.webp'
+import bathroomBefore from '../../assets/bathroom-before.webp'
+import bathroomShower from '../../assets/bathroom-after-bath-shower.webp'
+import bathroomVanity from '../../assets/bathroom-after-bath-vanity.webp'
 import { Reveal } from '../Reveal'
 import {
-  Arrow, Badge, Block, Chapters, Chip, Comparison, ComparisonHead, Context, Fact, Fill, Index, Levels, Line, Name, navHeight, Note, ProductFrame, Rail, Role, RoomCaption, RoomChoice, RoomChoices, RoomFrame, RoomShowcase, SceneArt, SceneHead, SceneMetric, SceneStage, SceneVisual, Section, Statuses, Step, Story, Tabs, Tagline, Track, Visit, Visual, Wide, WideSteps,
+  Arrow, Badge, Block, Chapters, Chip, Comparison, ComparisonHead, Context, Fact, Fill, Index, Levels, Line, Name, navHeight, Note, ProductFrame, Rail, Role, RoomCaption, RoomChoice, RoomChoices, RoomFrame, RoomShowcase, RoomSwitch, SceneArt, SceneHead, SceneMetric, SceneStage, SceneVisual, Section, Statuses, Step, Story, Tabs, Tagline, Track, Visit, Visual, Wide, WideSteps,
 } from './CaseStudy.styles'
 import type { CaseStudyProps } from './CaseStudy.types'
 
@@ -146,40 +149,48 @@ function FrankBeamVisual({ accent }: { accent: string }) {
 }
 
 function RoomVisual({ accent }: { accent: string }) {
-  const [selected, setSelected] = useState<'after' | 'before'>('after')
-  const views = {
-    after: {
-      src: roomAfter,
-      title: 'After',
-      alt: 'Renovated living room with herringbone flooring, blue corner sofa and large black-framed window',
+  type View = { src: string; title: string; alt: string }
+  const rooms: Record<'bathroom' | 'attic', { caption: string; detail: string; views: View[] }> = {
+    bathroom: {
+      caption: 'A new bathroom',
+      detail: 'Three original photographs show the conversion to a bathroom with a bath, shower and double vanity.',
+      views: [
+        { src: bathroomBefore, title: 'Before · Original room', alt: 'Room before conversion into the bathroom, with a window, radiator, timber ceiling and display shelves' },
+        { src: bathroomShower, title: 'After · Bath and shower', alt: 'Finished bathroom with a freestanding bath, copper-toned shower fittings and wood-look floor' },
+        { src: bathroomVanity, title: 'After · Bath and vanity', alt: 'Finished bathroom showing a double vanity, mirror, freestanding bath and frosted window' },
+      ],
     },
-    before: {
-      src: roomBefore,
-      title: 'Before',
-      alt: 'Living room before renovation, with a wood stove, dark leather corner sofa and wooden furniture',
+    attic: {
+      caption: 'A new living space',
+      detail: 'Two original photographs show the attic after removal of the low ceiling, roof insulation, plaster and renewed electricity.',
+      views: [
+        { src: atticBefore, title: 'Before · Old attic', alt: 'Unrenovated attic with low ceiling, old carpet and unfinished partition' },
+        { src: atticAfter, title: 'After · Finished attic', alt: 'Finished attic with white walls and vaulted ceiling, wood-look floor and living space' },
+      ],
     },
   }
+  const [room, setRoom] = useState<'bathroom' | 'attic'>('bathroom')
+  const [selected, setSelected] = useState(1)
+  const { caption, detail, views } = rooms[room]
   const active = views[selected]
 
   return (
     <RoomShowcase>
+      <RoomSwitch role="group" aria-label="Choose a renovation example" $accent={accent}>
+        <button type="button" aria-pressed={room === 'bathroom'} onClick={() => { setRoom('bathroom'); setSelected(1) }}>01 Bathroom</button>
+        <button type="button" aria-pressed={room === 'attic'} onClick={() => { setRoom('attic'); setSelected(1) }}>02 Attic</button>
+      </RoomSwitch>
       <RoomFrame>
         <img src={active.src} alt={active.alt} loading="lazy" />
         <RoomCaption>{active.title} · Original photograph</RoomCaption>
       </RoomFrame>
-      <RoomChoices role="group" aria-label="Compare original before and after photographs">
-        <p>One room. Two moments.</p>
-        <small>Actual renovation, 2025. Photographs taken from different viewpoints.</small>
-        {(['before', 'after'] as const).map((view) => (
-          <RoomChoice
-            key={view}
-            type="button"
-            $accent={accent}
-            aria-pressed={selected === view}
-            onClick={() => setSelected(view)}
-          >
-            <img src={views[view].src} alt="" loading="lazy" />
-            <span>{views[view].title}</span>
+      <RoomChoices role="group" aria-label="Compare original renovation photographs">
+        <p>{caption}</p>
+        <small>{detail} Photographs show different viewpoints.</small>
+        {views.map((view, i) => (
+          <RoomChoice key={view.src} type="button" $accent={accent} aria-pressed={selected === i} onClick={() => setSelected(i)}>
+            <img src={view.src} alt="" loading="lazy" />
+            <span>{view.title}</span>
           </RoomChoice>
         ))}
       </RoomChoices>
@@ -195,7 +206,7 @@ function RemodoVisual({ accent }: { accent: string }) {
   ]
   return (
     <Visual $accent={accent} aria-hidden="true">
-      <small>Illustrative · project dashboard</small>
+      <small>Illustrative · project dashboard concept</small>
       {projects.map((p, i) => (
         <Line
           key={p.label}
@@ -291,10 +302,10 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
           </SceneVisual>
         )}
         <SceneMetric>
-          <Fact $accent={accent}><strong>{study.scale.value}</strong><span>{chapter === 1 ? 'Connected explorations: visual outcome, planning, contractor workflow' : study.scale.label}</span></Fact>
+          <Fact $accent={accent}><span className="display-echo" aria-hidden="true">{study.scale.value}</span><strong>{study.scale.value}</strong><span>{chapter === 1 ? 'Connected explorations: visual outcome, planning, contractor workflow' : study.scale.label}</span></Fact>
           {study.url && (
             <Visit $accent={accent} href={study.url} target="_blank" rel="noopener noreferrer">
-              {chapter === 1 ? 'Open Room Transformations prototype' : study.linkLabel ?? `Visit ${study.url.replace('https://', '')}`} ↗
+              {chapter === 1 ? 'Explore the original gallery' : study.linkLabel ?? `Visit ${study.url.replace('https://', '')}`} ↗
             </Visit>
           )}
         </SceneMetric>

@@ -470,12 +470,20 @@ export const Statuses = styled.div`
 export const RoomShowcase = styled.div`
   display: grid;
   min-width: 0;
-  background: #171412;
-  @media (min-width: 900px) { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); align-items: center; }
+  background: linear-gradient(140deg, #251d17, #171412 75%);
+  border-block: 1px solid #6b5b4b;
+  @media (min-width: 900px) { grid-template-columns: minmax(0, 3.2fr) minmax(0, 1fr); align-items: center; }
+`
+
+export const RoomSwitch = styled.div<{ $accent: string }>`
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px;
+  padding: clamp(14px, 3vw, 26px) clamp(18px, 5vw, 72px); border-bottom: 1px solid #6b5b4b;
+  button { flex: 0 1 auto; min-height: 48px; padding: 8px 18px; border: 1px solid #6b5b4b; border-radius: 2rem; background: #171412; color: #fff; font: 600 1rem ${fonts.display}; cursor: pointer; }
+  button[aria-pressed="true"] { color: #171412; background: ${({ $accent }) => $accent}; border-color: ${({ $accent }) => $accent}; }
 `
 
 export const RoomFrame = styled.figure`
-  position: relative; margin: 0; width: 100%; min-width: 0; min-height: 0; overflow: hidden; aspect-ratio: 16 / 9;
+  position: relative; margin: 0; width: 100%; min-width: 0; min-height: 0; overflow: hidden; aspect-ratio: 4 / 3;
   background: #100e0d;
   img { display: block; width: 100%; height: 100%; object-fit: contain; }
 `
@@ -529,14 +537,22 @@ export const Note = styled.p`
 `
 
 export const Fact = styled.div<{ $accent: string }>`
-  display: grid;
+  position: relative; isolation: isolate; display: grid;
   gap: 6px;
   margin-top: 0;
+
+  .display-echo {
+    position: absolute; z-index: -1; pointer-events: none; user-select: none;
+    right: -0.37em; top: -.23em; max-width: none;
+    font: 700 clamp(16rem, 34vw, 36rem)/.8 ${fonts.display};
+    letter-spacing: -.105em; color: ${({ $accent }) => $accent}; opacity: .14;
+    @media (max-width: 899px) { right: -.2em; }
+  }
 
   strong {
     color: ${({ $accent }) => $accent};
     font-family: ${fonts.display};
-    font-size: clamp(6.5rem, 16vw, 15rem);
+    font-size: clamp(7rem, 17.5vw, 17rem);
     font-weight: 700;
     line-height: 0.88;
     letter-spacing: -0.085em;
