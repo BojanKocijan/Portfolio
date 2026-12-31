@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, RefObject } from 'react'
 import { animate, useInView, useReducedMotion } from 'framer-motion'
+import type { CaseStudyData } from '../../content'
 import { ease } from '../../theme'
 import roomBefore from '../../assets/room-before.jpg'
 import roomAfter from '../../assets/room-after.jpg'
 import { Reveal } from '../Reveal'
 import {
-  After, Arrow, Badge, Block, Chip, Compare, Comparison, ComparisonHead, Context, Fill, Grid, Handle, Index, Levels, Line, Name, navHeight, Note, Photo, Rail, Range, Role, Section, Statuses, Step, Tabs, Tag, Tagline, Track, Visit, Visual, Wide, WideSteps,
+  After, Arrow, Badge, Block, Chapters, Chip, Compare, Comparison, ComparisonHead, Context, Fill, Grid, Handle, Index, Levels, Line, Name, navHeight, Note, Photo, Rail, Range, Role, Section, Statuses, Step, Tabs, Tag, Tagline, Track, Visit, Visual, Wide, WideSteps,
 } from './CaseStudy.styles'
 import type { CaseStudyProps } from './CaseStudy.types'
 
@@ -106,13 +107,13 @@ function PoliticalMultiverseVisual({ accent }: { accent: string }) {
 
 function FrankBeamVisual({ accent }: { accent: string }) {
   const lines = [
-    { label: 'Labour', rate: 'BTW 21%' },
-    { label: 'Materials', rate: 'BTW 21%' },
-    { label: 'Renovation work', rate: 'BTW 9%' },
+    { label: 'ReMoDo project plan', rate: 'Plan' },
+    { label: 'Tasks, costs and delivered work', rate: 'Track' },
+    { label: 'FrankBeam contractor invoice', rate: 'Invoice' },
   ]
   return (
     <Visual $accent={accent} aria-hidden="true">
-      <small>Archived concept · invoice</small>
+      <small>Archived concept · planning to payment</small>
       {lines.map((l, i) => (
         <Line
           key={l.label}
@@ -245,13 +246,13 @@ function usePassed(ref: RefObject<HTMLElement | null>, offset: number) {
   return passed
 }
 
-export function CaseStudy({ study }: CaseStudyProps) {
+export function CaseStudy({ study, chapter }: CaseStudyProps) {
   const { accent } = study
   const VisualComponent = visuals[study.id]
   const nameRef = useRef<HTMLHeadingElement>(null)
   const showContext = usePassed(nameRef, navHeight)
   return (
-    <Section id={study.index === '01' ? 'work' : undefined} $accent={accent}>
+    <Section id={study.index === '01' ? 'work' : study.id} data-chapter={chapter} $accent={accent}>
       <Rail aria-hidden="true">
         <Context
           $accent={accent}
@@ -265,11 +266,12 @@ export function CaseStudy({ study }: CaseStudyProps) {
       <Grid>
         <div>
           <Reveal>
-            <Index $accent={accent}>{study.index} — {study.status === 'archived' ? 'Archived experiment' : study.status === 'concept' ? 'Concept study' : 'Case study'}</Index>
-            <Name ref={nameRef}>{study.name}</Name>
-            <Role>{study.role}</Role>
+            <Index $accent={accent}>{chapter ? (chapter === 1 ? '04 — Case study · Chapter 01' : `Chapter 0${chapter} · ${study.status === 'archived' ? 'Archived experiment' : 'Concept'}`) : `${study.index} — Case study`}</Index>
+            <Name as={chapter && chapter > 1 ? 'h3' : 'h2'} id={chapter === 1 ? 'home-remodeling-title' : undefined} ref={nameRef}>{chapter === 1 ? 'FrankBeam — Home Remodeling Ecosystem' : chapter === 3 ? 'FrankBeam: contractor workflow' : study.name}</Name>
+            <Role>{chapter === 1 ? 'Room Transformations · Visual outcome · Archived umbrella vision' : study.role}</Role>
             {study.note && <Note>{study.note}</Note>}
-            <Tagline>{study.tagline}</Tagline>
+            {chapter === 1 && <Chapters aria-label="Home remodeling chapters"><a href="#roomtransformations">01 Room Transformations</a><a href="#remodo">02 ReMoDo</a><a href="#frankbeam">03 FrankBeam</a></Chapters>}
+            <Tagline>{chapter === 1 ? 'One remodeling journey: visual outcome, planning, delivery and payment.' : study.tagline}</Tagline>
             {study.url && (
               <Visit
                 $accent={accent}
@@ -371,5 +373,13 @@ export function CaseStudy({ study }: CaseStudyProps) {
         )}
       </Wide>
     </Section>
+  )
+}
+
+export function RemodelingCaseStudy({ studies }: { studies: CaseStudyData[] }) {
+  return (
+    <section id="home-remodeling" aria-labelledby="home-remodeling-title">
+      {studies.map((study, index) => <CaseStudy key={study.id} study={study} chapter={index + 1} />)}
+    </section>
   )
 }

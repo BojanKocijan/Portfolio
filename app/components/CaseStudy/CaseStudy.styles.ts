@@ -498,3 +498,9 @@ export const Note = styled.p`
   font-size: 0.9rem;
   font-style: italic;
 `
+
+export const Chapters = styled.nav`
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px;
+  a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid ${colors.line}; border-radius: 8px; color: ${colors.text}; text-decoration: none; font-size: .9rem; font-weight: 600; }
+  a:hover { border-color: ${colors.accent}; color: ${colors.accent}; }
+`

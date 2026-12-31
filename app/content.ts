@@ -160,7 +160,7 @@ export const caseStudies: CaseStudyData[] = [
     accent: '#2dd4bf',
     problem:
       'A renovation is a collection of budgets, decisions, rooms and photos. When those are scattered, it is hard to understand what changed, what remains, and where the money went.',
-    why: 'I wanted to explore how one clear project story could replace scattered records and show the value of the work, both financially and visually.',
+    why: 'FrankBeam’s original vision was an end-to-end home-remodeling ecosystem. Room Transformations explored one part of that vision: make the before-and-after outcome visible, while retaining the decisions and costs behind it.',
     stepsHeading: 'What I explored',
     steps: [
       { title: 'One home for the project', text: 'Organise renovation decisions and tasks in one place instead of scattered notes.' },
@@ -168,7 +168,7 @@ export const caseStudies: CaseStudyData[] = [
       { title: 'Before-and-after gallery', text: 'Let each room tell its transformation visually, from the first photo to the finished result.' },
       { title: 'Keep navigation simple', text: 'Dashboard, Gallery and Projects give the prototype three clear areas to explore.' },
     ],
-    learning: 'The prototype tested an approach to bringing money, work and the visual result together. It helped identify a more specific workflow to explore, rather than pretending a broad renovation app was already validated.',
+    learning: 'The original photographs show a real room’s transformation. This exploration connects that visual story with the broader FrankBeam vision; ReMoDo looked at the planning side, and the contractor workflow looked at invoices and payment.',
   },
   {
     id: 'remodo',
@@ -183,7 +183,7 @@ export const caseStudies: CaseStudyData[] = [
     accent: '#38bdf8',
     problem:
       'Renovation work involves projects, clients, contractors, budgets, materials and invoices. Switching between these records can hide the next decision and create extra administration.',
-    why: 'I explored whether a calm, connected workspace could let someone focus on the actual job instead of managing the work around it.',
+    why: 'ReMoDo explored the planning layer of the broader FrankBeam vision: give the homeowner a place to organise decisions, costs and work, and connect that context to the contractors doing it.',
     stepsHeading: 'What I explored',
     steps: [
       { title: 'Projects in one place', text: 'Bring tasks and a clear project dashboard together to make the next action visible.' },
@@ -191,7 +191,7 @@ export const caseStudies: CaseStudyData[] = [
       { title: 'Contractors and workers', text: 'Organise the people involved in a job alongside the work rather than in a separate directory.' },
       { title: 'Tools for the job', text: 'Explore material calculations, subsidies, reports and support as relevant contextual tools.' },
     ],
-    learning: 'This prototype tested the breadth of an integrated workflow. It remains a concept: the next question would be which recurring problem is valuable enough for a specific audience to keep using it.',
+    learning: 'This concept connects the visual renovation story with planning, people and budgets. The broader FrankBeam vision also explored the contractor side, from work delivered to invoicing and payment. These were related explorations, not a claim of live technical integration.',
   },
   {
     id: 'frankbeam',
@@ -200,19 +200,19 @@ export const caseStudies: CaseStudyData[] = [
     role: 'Archived experiment · Product & UX',
     status: 'archived',
     note: 'No longer in active development',
-    tagline: 'Finish the job. Send the invoice. Get paid.',
+    tagline: 'Connect the renovation plan to the work and the invoice.',
     accent: '#6d6cff',
     problem:
-      'Dutch renovation contractors often work away from a desk, but invoicing and tracking payment can still become extra administrative work.',
-    why: 'FrankBeam began with a renovation budget tracker. I narrowed the idea to phone-first invoicing and payment tracking for tradespeople, where the immediate job was clearer.',
+      'Renovation contractors have to plan projects, track work and costs, and invoice customers. Those activities often live in separate tools despite being part of the same job.',
+    why: 'FrankBeam was intended to be the entire home-remodeling ecosystem: visual outcomes, project planning, costs, contractor work and payments. Room Transformations and ReMoDo explored parts of the vision. I also narrowed one iteration towards mobile invoicing, linking the work a contractor delivers with payment.',
     stepsHeading: 'What the experiment taught me',
     steps: [
-      { title: 'Start with the actual pain', text: 'Move from broad project budgets toward a single recurring workflow: invoicing after a job.' },
-      { title: 'Design for the work context', text: 'Explore creating an invoice from a phone, with PDF generation and relevant Dutch VAT options.' },
-      { title: 'See the state of payment', text: 'Make outstanding, overdue and paid invoices easy to distinguish.' },
+      { title: 'Connect planning and execution', text: 'Build on the renovation project planning explored in ReMoDo: connect the project, tasks and costs with the work a contractor actually delivers.' },
+      { title: 'Carry the work into invoicing', text: 'Explore turning work and costs into a mobile invoice, with PDF generation and relevant Dutch VAT options.' },
+      { title: 'Close the loop', text: 'Make outstanding, overdue and paid invoices easy to distinguish within the planned renovation workflow.' },
       { title: 'Choose where to invest', text: 'The invoicing market was already crowded. I chose to redirect my limited time towards projects where I saw more opportunity to differentiate.' },
     ],
-    learning: 'Stopping was a deliberate product decision, not a claim about a failed launch. A real problem can be worth solving without being the right problem for me to pursue. Knowing when to change direction is part of good product design.',
+    learning: 'The end-to-end idea was worth exploring, but a crowded market and limited time made stopping a deliberate product decision. The lesson: not every valid problem is the right opportunity to pursue.',
   },
 ]
 

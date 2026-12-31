@@ -1,7 +1,7 @@
 # Project knowledge: Portfolio
 
 ## 1. Purpose
-Animated personal portfolio for Bojan Kocijan, UX Manager at Digital.ai. Showcases an anonymised Digital.ai case study (AI adoption and governance in the design system), two current independent projects (CoachCub, Political Multiverse), BK Charterline (formerly Design Forge), two concepts, the archived FrankBeam experiment and the career timeline from LinkedIn.
+Animated personal portfolio for Bojan Kocijan, UX Manager at Digital.ai. Showcases an anonymised Digital.ai case study (AI adoption and governance in the design system), two current independent projects (CoachCub, Political Multiverse), BK Charterline (formerly Design Forge), one FrankBeam Home Remodeling Ecosystem case with three clearly anchored chapters (Room Transformations, ReMoDo and archived FrankBeam) and the career timeline from LinkedIn.
 
 ## 2. Users
 Hiring managers, design leaders and peers reviewing Bojan's work.
@@ -29,7 +29,7 @@ Mocks only: static typed content in `app/content.ts`. No backend, no database.
 - Ko-fi support remains one existing plain link, "Support BK Charterline on Ko-fi", with neutral copy. No Ko-fi widget script: the owner chose against the floating button (issue #67).
 - Design Forge was renamed BK Charterline (2026-10-07). The panel component is still `DesignForge`; renaming the folder is a separate refactor. Its stats were verified in its maintained site source on 31 Dec 2026: 39 laws, 9 agents, 21 skills. Update them as releases change (issue #69). The repository is currently private and its old public Pages URL returned 404; the portfolio does not link to either.
 
-- Case studies lead with the actual problem and why Bojan chose it, the design choices, and what was learned; distinguish public beta/current development, concepts, and archived experiments. No invented outcomes or metrics. FrankBeam is archived, not a current founder focus: the invoicing market was crowded and Bojan redirected his limited time (issue #73).
+- FrankBeam was the envisioned end-to-end remodeling ecosystem; Room Transformations and ReMoDo were related explorations. The portfolio presents them as one unified case, not a claim of live product integration. Existing chapter anchors are preserved. Case studies lead with the actual problem and why Bojan chose it, the design choices, and what was learned; distinguish public beta/current development, concepts, and archived experiments. No invented outcomes or metrics. FrankBeam was the umbrella vision for remodeling, including visual outcomes, planning/work tracking and contractor invoicing/payment. Room Transformations and ReMoDo explored parts of it; no live integration claimed. It is archived, not a current founder focus: the invoicing market was crowded and Bojan redirected his limited time (issue #73).
 
 ## 8. Open questions
 - None.
