@@ -91,6 +91,10 @@ export function ProjectLetterMask({world,title,onComplete}:{world:string;title:s
       const x=layout.anchor.x+(layout.width/2-layout.anchor.x)*shift
       const y=layout.anchor.y+(layout.height/2-layout.anchor.y)*shift
       const transform=`translate(${x} ${y}) scale(${scale}) translate(${-layout.anchor.x} ${-layout.anchor.y})`
+      // Drive mask opacity from the same clock as its transform. Separate animation
+      // timelines can finish out of step when the compositor is busy.
+      const opacity=v<1?Math.min(1,v/.35):Math.min(1,Math.max(0,(2-v)/.18))
+      svg.current?.style.setProperty('opacity',String(opacity))
       maskGroup.current?.setAttribute('transform',transform)
       inkGroup.current?.setAttribute('transform',transform)
     }
@@ -103,8 +107,7 @@ export function ProjectLetterMask({world,title,onComplete}:{world:string;title:s
   },[progress])
   return <m.svg ref={svg} aria-hidden="true" focusable="false" className="project-cut-mask" data-project-mask={world}
     data-zoom={layout.zoom} viewBox={`0 0 ${layout.width} ${layout.height}`}
-    initial={{opacity:0}} animate={{opacity:[0,1,1,0]}}
-    transition={{duration:T.duration,times:[0,.18,.88,1],ease:'linear'}}>
+    style={{opacity:0}}>
     <defs><mask id={id} x="0" y="0" width={layout.width} height={layout.height} maskUnits="userSpaceOnUse" style={{maskType:'luminance'}}>
       <rect x="0" y="0" width={layout.width} height={layout.height} fill="white" />
       <g ref={maskGroup} data-mask-letters fill="black" fontFamily={fonts.headline} fontWeight={900} textAnchor="middle">
