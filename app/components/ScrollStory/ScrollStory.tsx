@@ -10,6 +10,7 @@ export interface ScrollChapter {
   text?: string
   art?: { src: string; alt: string; caption: string; position?: string; product?: boolean }
   /** Individually pageable, meaningful items (not a single overflowing list). */
+  detailHeading?: string
   detailItems?: ReactNode[]
 }
 
@@ -118,8 +119,9 @@ function ChapterPage({ chapter, items, name, world, slide, position, total, slid
         style={portalImage ? { '--portal-image': portalImage } as CSSProperties : undefined}
         variants={portal} initial="enter" animate="center" exit="exit"><span>{previousNumber}</span></m.div>}
       <m.div className="story-page-copy" {...a(copy)}>
-        <p className="story-page-label">{chapter.label}{slide.from > 0 ? ' · continued' : ''}</p>
-        <h3 id={headingsId}>{chapter.headline}</h3>
+        <p className="story-page-label" data-story-fixed>{chapter.label}{slide.from > 0 ? ' · continued' : ''}</p>
+        <h3 id={headingsId} data-story-fixed>{chapter.headline}</h3>
+        {chapter.detailHeading && <h4 className="story-detail-heading" data-story-fixed>{chapter.detailHeading}</h4>}
         {items.map(unit => <UnitView key={unit.key} unit={unit} />)}
       </m.div>
     </>
@@ -170,11 +172,11 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
       Array.from(holder.querySelectorAll<HTMLElement>('.story-page')).forEach((page, chapter) => {
         const chrome = page.querySelector<HTMLElement>('.story-page-chrome')!
         const body = page.querySelector<HTMLElement>('.story-page-copy')!
-        const labels = Array.from(body.children).slice(0, 2) as HTMLElement[]
+        const labels = Array.from(body.querySelectorAll<HTMLElement>(':scope > [data-story-fixed]'))
         const atoms = Array.from(body.querySelectorAll<HTMLElement>(':scope > [data-story-unit]'))
         const css = getComputedStyle(page)
         const gap = parseFloat(getComputedStyle(body).rowGap) || 0
-        const fixed = labels.reduce((sum, label) => sum + label.offsetHeight, 0) + gap
+        const fixed = labels.reduce((sum, label) => sum + label.offsetHeight, 0) + gap * Math.max(0, labels.length - 1)
         const limit = page.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom)
           - chrome.offsetHeight - (parseFloat(css.rowGap) || 0) - T.fitTolerance
         let from = 0

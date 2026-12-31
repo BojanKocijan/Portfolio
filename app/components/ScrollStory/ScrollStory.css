@@ -90,6 +90,7 @@
 .story-page-label { color: var(--story-accent); font-weight: 700; font-size: .83rem; letter-spacing: .13em; text-transform: uppercase; }
 .story-page h3 { font-size: clamp(2.2rem, min(7vw, 9svh), 7.5rem); font-weight: 800; line-height: .98; letter-spacing: -.065em; text-wrap: balance; text-shadow: .018em .027em 0 #435066, .04em .055em .02em #000b; }
 .story-page-summary { max-width: 62ch; font-size: clamp(1rem, 2vw, 1.56rem); line-height: 1.42; color: #f0f3f6; }
+.story-detail-heading { margin: 0; color: #e4e9ef; font-size: .79rem; font-weight: 650; letter-spacing: .10em; text-transform: uppercase; }
 .story-page-details { width: min(100%, 820px); color: #e4e9ef; line-height: 1.35; }
 .story-page-details dl { margin: 0; display: grid; gap: 10px; }
 .story-page-details dt { font-weight: 700; color: var(--story-accent); }

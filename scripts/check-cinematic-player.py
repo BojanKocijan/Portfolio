@@ -82,6 +82,8 @@ with sync_playwright() as pw:
                 total=int(deck.get_attribute('data-slide-total'))
                 print('reduced world',world,total,flush=True)
                 baseline=deck.locator('..').locator('.story-measure [data-story-unit]').evaluate_all("els=>els.map(e=>[e.closest('[data-story-chapter]').dataset.storyChapter,e.dataset.storyUnit,e.textContent.trim()])")
+                expected_headings=deck.locator('..').locator('.story-measure .story-detail-heading').all_text_contents()
+                visited_headings=set()
                 visited=[]
                 for i in range(total):
                     m=metrics(deck)
@@ -91,9 +93,11 @@ with sync_playwright() as pw:
                     active=deck.locator('.story-page[data-active=true]')
                     assert active.locator('[data-portal]').count()==0
                     assert active.locator('.story-page-copy').evaluate("e=>getComputedStyle(e).transform")=='none'
+                    visited_headings.update(active.locator('.story-detail-heading').all_text_contents())
                     visited += active.locator('[data-story-unit]').evaluate_all("els=>els.map(e=>[e.closest('[data-story-chapter]').dataset.storyChapter,e.dataset.storyUnit,e.textContent.trim()])")
                     if i<total-1:
                         p.keyboard.press('ArrowDown');p.wait_for_timeout(270)
+                assert visited_headings==set(expected_headings), ('missing detail heading',world,width)
                 assert visited==baseline, ('missing, duplicate, or changed unit',world,width)
                 # Outward wheel at the end should scroll naturally.
                 before=deck.evaluate("()=>scrollY")
