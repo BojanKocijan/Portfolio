@@ -10,7 +10,7 @@ export interface ScrollChapter {
   label: string
   headline: string
   text?: string
-  art?: { src: string; alt: string; caption: string; position?: string; product?: boolean }
+  art?: { src: string; alt: string; caption: string; position?: string; product?: boolean; screens?: boolean; companion?: { src: string; alt: string } }
   /** Individually pageable, meaningful items (not a single overflowing list). */
   detailHeading?: string
   detailItems?: ReactNode[]
@@ -19,6 +19,7 @@ export interface ScrollChapter {
 type Unit = { key: string; text?: string; detail?: ReactNode }
 type Slide = { id: string; chapter: number; from: number; to: number }
 type Way = 1 | -1
+type Travel = { way: Way; continuation: boolean }
 
 /** Sentence-sized units preserve the complete original copy and make room for an additional slide. */
 function unitsFor(chapter: ScrollChapter): Unit[] {
@@ -58,7 +59,7 @@ function UnitView({ unit }: { unit: Unit }) {
 type PageProps = {
   chapter: ScrollChapter; items: Unit[]; name: string; world: string; slide: Slide
   position: number; total: number; slideNumber: number; slidesTotal: number
-  direction: Way; motion: boolean; previousNumber?: string; measuring?: boolean
+  direction: Way; continuation: boolean; motion: boolean; previousNumber?: string; measuring?: boolean; nextLabel: string
 }
 
 const sheet: Variants = {
@@ -70,6 +71,12 @@ const copy: Variants = {
   enter: (way: Way) => ({ y: way * T.copyY, opacity: 0 }),
   center: { y: 0, opacity: 1, transition: { duration: T.duration * (1 - T.copyDelay), delay: T.duration * T.copyDelay, ease: T.ease } },
   exit: (way: Way) => ({ y: -way * T.copyY, opacity: 0, transition: { duration: T.duration * T.copyDelay, ease: T.ease } }),
+}
+// Text that needs more room remains one scene, rather than flying through another number.
+const continuationCopy: Variants = {
+  enter: (way: Way) => ({ y: way * 18, opacity: 0 }),
+  center: { y: 0, opacity: 1, transition: { duration: .36, delay: .04, ease: T.ease } },
+  exit: (way: Way) => ({ y: -way * 18, opacity: 0, transition: { duration: .22, ease: T.ease } }),
 }
 const photo: Variants = {
   enter: (way: Way) => ({ scale: way > 0 ? T.photoApproach : T.photoExit, opacity: 0 }),
@@ -91,36 +98,38 @@ const portal: Variants = {
 }
 
 function ChapterPage({ chapter, items, name, world, slide, position, total, slideNumber, slidesTotal,
-  direction, motion, previousNumber, measuring }: PageProps) {
+  direction, continuation, motion, previousNumber, measuring, nextLabel }: PageProps) {
   const present = useIsPresent()
   const number = String(position).padStart(2, '0')
   const portalImage = chapter.art ? `url("${chapter.art.src}")` : undefined
   const headingsId = measuring ? undefined : `${world}-chapter-${slide.id.replaceAll(':', '-')}`
   const state = motion && !measuring
-  const presenceDirection = usePresenceData() as Way | undefined
-  const travel = presenceDirection ?? direction
-  const a = (variants: Variants) => state ? { variants, custom: travel, initial: previousNumber ? 'enter' : false as const, animate: 'center', exit: 'exit' } : {}
+  const presence = usePresenceData() as Travel | undefined
+  const travel = presence?.way ?? direction
+  const sameScene = presence?.continuation ?? continuation
+  const a = (variants: Variants, keepPlane = false) => state && (!keepPlane || !sameScene) ? { variants, custom: travel, initial: previousNumber ? 'enter' : false as const, animate: 'center', exit: 'exit' } : {}
   const body = (
     <>
-      {!measuring && <m.div className="story-page-ground" aria-hidden="true" {...a(photo)} />}
+      {!measuring && <m.div className="story-page-ground" aria-hidden="true" {...a(photo, true)} />}
       {chapter.art && !measuring && (
-        <m.figure className="story-page-art" data-product-art={chapter.art.product ? 'true' : undefined} {...a(photo)}>
+        <m.figure className="story-page-art" data-product-art={chapter.art.product ? 'true' : undefined} data-screen-proof={chapter.art.screens ? 'true' : undefined} {...a(photo, true)}>
           <img src={chapter.art.src} alt={chapter.art.alt} loading="eager" style={{ objectPosition: chapter.art.position ?? 'center' }} />
+          {chapter.art.companion && <img src={chapter.art.companion.src} alt={chapter.art.companion.alt} loading="eager" />}
         </m.figure>
       )}
-      {chapter.art && !measuring && <m.span className="story-page-caption" {...a(copy)}>{chapter.art.caption}</m.span>}
+      {chapter.art && !measuring && <m.span className="story-page-caption" {...a(copy, true)}>{chapter.art.caption}</m.span>}
       <div className="story-page-chrome">
         <span>{name}</span>
         <span>Chapter {number} / {String(total).padStart(2, '0')}</span>
         <progress aria-label={`${name} case study slide progress`} max={slidesTotal} value={slideNumber} />
         <span className="story-slide-count">Slide {slideNumber} / {slidesTotal}</span>
-        <span className="story-swipe-hint" aria-hidden="true">Swipe / scroll ↑ ↓</span>
+        <span className="story-swipe-hint" title={nextLabel} aria-hidden="true">{nextLabel} ↓</span>
       </div>
-      {!measuring && <m.div className="story-page-number" aria-hidden="true" {...a(numeral)}><span>{chapter.art ? number : <GlyphStack text={number} />}</span></m.div>}
-      {state && previousNumber && <m.div className="story-page-portal" data-portal aria-hidden="true"
+      {!measuring && <m.div className="story-page-number" aria-hidden="true" {...a(numeral, true)}><span>{chapter.art ? number : <GlyphStack text={number} />}</span></m.div>}
+      {state && previousNumber && !sameScene && <m.div className="story-page-portal" data-portal aria-hidden="true"
         style={portalImage ? { '--portal-image': portalImage } as CSSProperties : undefined}
         variants={portal} initial="enter" animate="center" exit="exit"><span>{previousNumber}</span></m.div>}
-      <m.div className="story-page-copy" {...a(copy)}>
+      <m.div className="story-page-copy" {...a(sameScene ? continuationCopy : copy)}>
         <p className="story-page-label" data-story-fixed>{chapter.label}{slide.from > 0 ? ' · continued' : ''}</p>
         <h3 id={headingsId} data-story-fixed><GlyphStack text={chapter.headline} plain={measuring} /></h3>
         {chapter.detailHeading && <h4 className="story-detail-heading" data-story-fixed>{chapter.detailHeading}</h4>}
@@ -133,6 +142,7 @@ function ChapterPage({ chapter, items, name, world, slide, position, total, slid
     'data-story-page': slideNumber,
     'data-story-chapter': slide.chapter + 1,
     'data-photo': chapter.art ? 'true' : undefined,
+    'data-screen-page': chapter.art?.screens ? 'true' : undefined,
     'aria-labelledby': headingsId,
   }
   if (measuring) return <article {...common}>{body}</article>
@@ -153,6 +163,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
   const [slides, setSlides] = useState<Slide[]>(() => initialSlides(units))
   const [index, setIndex] = useState(0)
   const [way, setWay] = useState<Way>(1)
+  const [continuation, setContinuation] = useState(false)
   const [previousNumber, setPreviousNumber] = useState<string>()
   const [flow, setFlow] = useState(false)
   const deck = useRef<HTMLDivElement>(null)
@@ -181,8 +192,12 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
         const css = getComputedStyle(page)
         const gap = parseFloat(getComputedStyle(body).rowGap) || 0
         const fixed = labels.reduce((sum, label) => sum + label.offsetHeight, 0) + gap * Math.max(0, labels.length - 1)
+        // Mobile product proof is a real separate visual row. Reserve its minimum
+        // space before dividing text, so screenshots and semantic copy cannot overlap.
+        const rowGap = parseFloat(css.rowGap) || 0
+        const proofSpace = page.hasAttribute('data-screen-page') && window.innerWidth <= 650 ? 100 + rowGap : 0
         const limit = page.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom)
-          - chrome.offsetHeight - (parseFloat(css.rowGap) || 0) - T.fitTolerance
+          - chrome.offsetHeight - rowGap - proofSpace - T.fitTolerance
         let from = 0
         let used = fixed
         if (fixed > limit) needsFlow = true
@@ -228,6 +243,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
     }
     const old = current.slides[current.index]
     setPreviousNumber(String(offset + old.chapter + 1).padStart(2, '0'))
+    setContinuation(old.chapter === current.slides[to].chapter)
     setWay(direction)
     busy.current = performance.now() + (current.motion ? T.duration * 1000 : T.reducedLock)
     engaged.current = true
@@ -375,6 +391,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
       live.current = { ...live.current, index: to }
       setIndex(to)
       setPreviousNumber(undefined)
+      setContinuation(false)
     }
     stage.addEventListener('portfolio-story-position', position)
     stage.addEventListener('wheel', wheel, { passive: false })
@@ -400,7 +417,8 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
   const page = (slide: Slide, at: number, measuring = false) => <ChapterPage key={slide.id}
     chapter={chapters[slide.chapter]} items={units[slide.chapter].slice(slide.from, slide.to)}
     name={name} world={world} slide={slide} position={offset + slide.chapter + 1} total={total}
-    slideNumber={at + 1} slidesTotal={measuring ? 99 : slides.length} direction={way} motion={motion && !flow}
+    slideNumber={at + 1} slidesTotal={measuring ? 99 : slides.length} direction={way} continuation={!measuring && continuation} motion={motion && !flow}
+    nextLabel={measuring ? 'Next: continue reading' : !slides[at + 1] ? 'Continue the journey' : slides[at + 1].chapter === slide.chapter ? 'Continue this chapter' : 'Next: ' + chapters[slides[at + 1].chapter].headline}
     previousNumber={measuring || flow ? undefined : previousNumber} measuring={measuring} />
 
   return (
@@ -422,7 +440,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
         {flow ? slides.map((slide, at) => page(slide, at)) : (
           <>
             <span className="story-sr" role="status" aria-live="polite">Slide {index + 1} of {slides.length}: {active && chapters[active.chapter].headline}</span>
-            <AnimatePresence initial={false} custom={way}>{active && page(active, index)}</AnimatePresence>
+            <AnimatePresence initial={false} custom={{ way, continuation }}>{active && page(active, index)}</AnimatePresence>
           </>
         )}
       </div>

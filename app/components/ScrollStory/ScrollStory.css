@@ -36,7 +36,6 @@
   position: absolute; inset: 0; z-index: -3;
   background: radial-gradient(ellipse at 92% 10%, var(--world-wash), transparent 68%), var(--world-ground);
 }
-.story-page:nth-child(2n) .story-page-ground { background: radial-gradient(ellipse at 0% 40%, var(--world-wash), transparent 68%), var(--world-ground); }
 .story-page-chrome {
   position: relative; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr) auto;
   align-items: end; gap: 5px 14px;
@@ -120,3 +119,38 @@
 }
 @media (prefers-reduced-motion: reduce) { .story-deck { scroll-snap-align: none; } }
 html[data-motion="off"] .story-deck { scroll-snap-align: none; }
+
+/* Proof screens stay readable on a dedicated plane, rather than becoming wallpaper.
+   They remain intact and use the exact sample product artwork from the public site. */
+.story-page-chrome > .story-swipe-hint {
+  min-width: 0; max-width: min(54vw, 36rem); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  justify-self: end; color: var(--story-accent);
+}
+.story-page[data-story-chapter="2"] .story-page-ground,
+.story-page[data-story-chapter="4"] .story-page-ground,
+.story-page[data-story-chapter="6"] .story-page-ground {
+  background: radial-gradient(ellipse at 0% 40%, var(--world-wash), transparent 68%), var(--world-ground);
+}
+.story-page[data-screen-page] .story-page-copy { width: min(53%, 740px); }
+.story-page-art[data-screen-proof] {
+  display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 32px);
+  inset: clamp(80px, 13vh, 132px) var(--deck-x) clamp(70px, 11vh, 110px) auto;
+  width: min(48%, 690px); background: transparent; padding: 8px;
+}
+.story-page-art[data-screen-proof] img {
+  flex: 0 1 auto; width: auto; height: auto; max-width: calc(50% - 10px); max-height: 100%;
+  margin: 0; object-fit: contain; object-position: center !important;
+  border-radius: clamp(5px, .7vw, 12px); border: 1px solid #ffffff22; box-shadow: 0 14px 40px #0008;
+}
+.story-page-art[data-screen-proof]::after { display: none; }
+@media (max-width: 650px) {
+  .story-page[data-screen-page] { grid-template-rows: auto minmax(100px, 1fr) auto; }
+  .story-page[data-screen-page] .story-page-chrome { grid-row: 1; }
+  .story-page[data-screen-page] .story-page-copy { grid-row: 3; width: 100%; align-self: end; }
+  .story-page-art[data-screen-proof] {
+    position: relative; grid-row: 2; inset: auto; width: 100%; height: 100%; min-height: 0;
+    gap: 12px; padding: 3px; z-index: 0; pointer-events: none;
+  }
+  .story-page-art[data-screen-proof] img { border-radius: 6px; max-width: calc(50% - 6px); }
+  .story-page[data-screen-page] .story-page-number { opacity: .44; }
+}
