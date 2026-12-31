@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnimatePresence, m, useIsPresent, usePresenceData, type Variants } from 'framer-motion'
 import { chapterMotion as T } from '../../motionTokens'
+import { GlyphStack } from '../GlyphStack/GlyphStack'
 import { useMotionOn } from '../../MotionRoot'
+import { useProjectTransition } from '../ProjectTransitions/ProjectTransitions'
 import './ScrollStory.css'
 
 export interface ScrollChapter {
@@ -114,13 +116,13 @@ function ChapterPage({ chapter, items, name, world, slide, position, total, slid
         <span className="story-slide-count">Slide {slideNumber} / {slidesTotal}</span>
         <span className="story-swipe-hint" aria-hidden="true">Swipe / scroll ↑ ↓</span>
       </div>
-      {!measuring && <m.div className="story-page-number" aria-hidden="true" {...a(numeral)}><span>{number}</span></m.div>}
+      {!measuring && <m.div className="story-page-number" aria-hidden="true" {...a(numeral)}><span>{chapter.art ? number : <GlyphStack text={number} />}</span></m.div>}
       {state && previousNumber && <m.div className="story-page-portal" data-portal aria-hidden="true"
         style={portalImage ? { '--portal-image': portalImage } as CSSProperties : undefined}
         variants={portal} initial="enter" animate="center" exit="exit"><span>{previousNumber}</span></m.div>}
       <m.div className="story-page-copy" {...a(copy)}>
         <p className="story-page-label" data-story-fixed>{chapter.label}{slide.from > 0 ? ' · continued' : ''}</p>
-        <h3 id={headingsId} data-story-fixed>{chapter.headline}</h3>
+        <h3 id={headingsId} data-story-fixed><GlyphStack text={chapter.headline} plain={measuring} /></h3>
         {chapter.detailHeading && <h4 className="story-detail-heading" data-story-fixed>{chapter.detailHeading}</h4>}
         {items.map(unit => <UnitView key={unit.key} unit={unit} />)}
       </m.div>
@@ -145,6 +147,7 @@ function ChapterPage({ chapter, items, name, world, slide, position, total, slid
 export function ScrollStory({ world, name, accent, chapters, offset = 0, total = chapters.length }: {
   world: string; name: string; accent: string; chapters: ScrollChapter[]; offset?: number; total?: number
 }) {
+  const transition = useProjectTransition()
   const motion = useMotionOn()
   const units = useMemo(() => chapters.map(unitsFor), [chapters])
   const [slides, setSlides] = useState<Slide[]>(() => initialSlides(units))
@@ -217,7 +220,12 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
   const step = useCallback((direction: Way) => {
     const current = live.current
     const to = current.index + direction
-    if (current.flow || to < 0 || to >= current.slides.length || performance.now() < busy.current) return false
+    if (current.flow || transition.blocked() || performance.now() < busy.current) return false
+    if (to < 0 || to >= current.slides.length) {
+      const moved = transition.go(world, 'deck', direction)
+      if (moved) engaged.current = false
+      return moved
+    }
     const old = current.slides[current.index]
     setPreviousNumber(String(offset + old.chapter + 1).padStart(2, '0'))
     setWay(direction)
@@ -226,7 +234,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
     live.current = { ...current, index: to }
     setIndex(to)
     return true
-  }, [offset])
+  }, [offset, transition, world])
 
   useEffect(() => {
     const stage = deck.current
@@ -268,7 +276,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
     }
     const canStep = (direction: Way) => {
       const { index, slides } = live.current
-      return direction > 0 ? index < slides.length - 1 : index > 0
+      return (direction > 0 ? index < slides.length - 1 : index > 0) || transition.can(world, 'deck', direction)
     }
 
     let wheelAt = -Infinity, wheelDelta = 0, wheelCaptured = false, wheelDone = false
@@ -359,6 +367,16 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
     window.addEventListener('resize', resized)
     window.visualViewport?.addEventListener('resize', resized)
     window.addEventListener('scroll', scrolled, { passive: true })
+    const position = (event: Event) => {
+      const edge = (event as CustomEvent).detail
+      const to = edge === 'last' ? live.current.slides.length - 1 : 0
+      busy.current = 0
+      engaged.current = false
+      live.current = { ...live.current, index: to }
+      setIndex(to)
+      setPreviousNumber(undefined)
+    }
+    stage.addEventListener('portfolio-story-position', position)
     stage.addEventListener('wheel', wheel, { passive: false })
     stage.addEventListener('touchstart', start, { passive: true })
     stage.addEventListener('touchmove', move, { passive: false })
@@ -369,13 +387,14 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
       window.removeEventListener('resize', resized)
       window.visualViewport?.removeEventListener('resize', resized)
       window.removeEventListener('scroll', scrolled)
+      stage.removeEventListener('portfolio-story-position', position)
       stage.removeEventListener('wheel', wheel)
       stage.removeEventListener('touchstart', start)
       stage.removeEventListener('touchmove', move)
       stage.removeEventListener('touchend', end)
       stage.removeEventListener('touchcancel', cancel)
     }
-  }, [step])
+  }, [step, transition, world])
 
   const active = slides[Math.min(index, slides.length - 1)]
   const page = (slide: Slide, at: number, measuring = false) => <ChapterPage key={slide.id}
@@ -399,7 +418,7 @@ export function ScrollStory({ world, name, accent, chapters, offset = 0, total =
             else if (performance.now() >= busy.current) engaged.current = false
           }
         }}>
-        <span className="story-sr" id={`${world}-swipe-help`}>Swipe or scroll to turn one slide. You can also use the arrow or page keys. Continue scrolling at the start or end to leave this case study.</span>
+        <span className="story-sr" id={`${world}-swipe-help`}>Swipe or scroll to turn one slide. You can also use the arrow or page keys. Continue at the start or end to move between projects, or scroll outside the portfolio.</span>
         {flow ? slides.map((slide, at) => page(slide, at)) : (
           <>
             <span className="story-sr" role="status" aria-live="polite">Slide {index + 1} of {slides.length}: {active && chapters[active.chapter].headline}</span>

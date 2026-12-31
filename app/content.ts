@@ -162,7 +162,7 @@ export const caseStudies: CaseStudyData[] = [
     note: 'Exploratory prototype',
     tagline: 'Every room has a before and after.',
     accent: '#d6c4a4',
-    scale: { value: '03', label: 'Explored areas: dashboard, gallery, projects' },
+    scale: { value: '11', label: 'Rooms in the original renovation gallery' },
     problem:
       'A renovation is a collection of budgets, decisions, rooms and photos. When those are scattered, it is hard to understand what changed, what remains, and where the money went.',
     why: 'FrankBeam’s original vision was an end-to-end home-remodeling ecosystem. Room Transformations explored one part of that vision: make the before-and-after outcome visible, while retaining the decisions and costs behind it.',
@@ -208,7 +208,7 @@ export const caseStudies: CaseStudyData[] = [
     note: 'No longer in active development',
     tagline: 'Connect the renovation plan to the work and the invoice.',
     accent: '#b7a2fa',
-    scale: { value: '01', label: 'Connected planning-to-payment concept' },
+    scale: { value: '05', label: 'Steps in the demo invoice creation flow' },
     problem:
       'Renovation contractors have to plan projects, track work and costs, and invoice customers. Those activities often live in separate tools despite being part of the same job.',
     why: 'FrankBeam was intended to be the entire home-remodeling ecosystem: visual outcomes, project planning, costs, contractor work and payments. Room Transformations and ReMoDo explored parts of the vision. I also narrowed one iteration towards mobile invoicing, linking the work a contractor delivers with payment.',

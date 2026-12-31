@@ -156,9 +156,8 @@ export const Name = styled.h2`
   font-size: clamp(3.1rem, 9.5vw, 9rem);
   line-height: 1;
   letter-spacing: -0.085em;
-  text-shadow: .018em .027em 0 #465264, .035em .047em 0 #202b3c, .055em .07em .05em #000a;
   overflow-wrap: break-word;
-  > span { display: block; margin-top: .18em; font-size: .45em; line-height: 1.15; letter-spacing: -.035em; text-shadow: none; }
+  > .case-subtitle { display: block; margin-top: .18em; font-size: .45em; line-height: 1.15; letter-spacing: -.035em; }
 
   @media (min-width: 960px) {
     font-size: clamp(4rem, 7.6vw, 9rem);
@@ -558,7 +557,7 @@ export const Fact = styled.div<{ $accent: string }>`
     letter-spacing: -0.085em;
   }
 
-  span { font-size: 1rem; color: ${colors.muted}; max-width: 28ch; }
+  > span:not(.display-echo) { font-size: 1rem; color: ${colors.muted}; max-width: 28ch; }
 `
 
 export const ProductFrame = styled.figure`

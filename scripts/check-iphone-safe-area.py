@@ -81,10 +81,10 @@ with sync_playwright() as pw:
         total=get_metrics(deck)['total'];deck.focus()
         for _ in range(total-1): page.keyboard.press('ArrowDown');page.wait_for_timeout(300 if reduced else 1500)
         before=get_metrics(deck);assert before['slide']==total
-        swipe(page,cdp,deck,True);page.wait_for_timeout(900)
+        swipe(page,cdp,deck,True);page.wait_for_timeout(2850 if not reduced else 900)
         after=get_metrics(deck)
         assert after['slide']==total and after['scrollY']>before['scrollY'], ('downward boundary',before,after)
-        print('both touch boundaries released; reduced',reduced,flush=True)
+        print('both touch boundaries navigated to project overview; reduced',reduced,flush=True)
         assert not errors,errors
         browser.close()
     # Very short visual viewport must render all text in normal flow.

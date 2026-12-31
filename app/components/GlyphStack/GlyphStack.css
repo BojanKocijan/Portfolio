@@ -1,0 +1,14 @@
+.glyph-stack { display: inline; }
+.glyph-word {
+  display: inline-block; max-width: 100%; position: relative; vertical-align: baseline;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.glyph-native { display: inline; }
+.glyph-baseline { display: inline-block; width: 0; height: 0; vertical-align: baseline; line-height: 0; }
+.glyph-stack-shadow {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  pointer-events: none; user-select: none; color: inherit;
+}
+/* Effects are intentionally static and glyph-clipped. Forced colors keeps the
+   actual text, but does not impose decorative contrast on the reader's palette. */
+@media (forced-colors: active) { .glyph-stack-shadow { display: none; } }

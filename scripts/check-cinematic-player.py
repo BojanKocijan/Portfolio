@@ -77,7 +77,7 @@ with sync_playwright() as pw:
             decks=p.locator('.story-sequence .story-deck')
             for n in range(decks.count()):
                 deck=decks.nth(n)
-                deck.evaluate("(e)=>e.scrollIntoView({block:'start',behavior:'instant'})");deck.focus()
+                deck.evaluate("(e)=>{e.scrollIntoView({block:'start',behavior:'instant'}); e.dispatchEvent(new CustomEvent('portfolio-story-position',{detail:'first'}))}");deck.focus();p.wait_for_timeout(300)
                 world=deck.locator('..').get_attribute('data-story-world')
                 total=int(deck.get_attribute('data-slide-total'))
                 print('reduced world',world,total,flush=True)
@@ -99,14 +99,14 @@ with sync_playwright() as pw:
                         p.keyboard.press('ArrowDown');p.wait_for_timeout(270)
                 assert visited_headings==set(expected_headings), ('missing detail heading',world,width)
                 assert visited==baseline, ('missing, duplicate, or changed unit',world,width)
-                # Outward wheel at the end should scroll naturally.
+                # Outward wheel advances to the next project overview (or ordinary scroll after the last project).
                 before=deck.evaluate("()=>scrollY")
                 b=deck.bounding_box();p.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2);p.mouse.wheel(0,320)
                 p.wait_for_timeout(350)
                 after=deck.evaluate("()=>scrollY")
                 print('boundary exit',world,before,after,flush=True)
                 assert after>before,('scroll trap',world,width,before,after)
-                # Navigate back to first slide and ensure outward wheel exits upward.
+                # Navigate back to first slide and ensure outward wheel returns to the current overview.
                 deck.evaluate("(e)=>e.scrollIntoView({block:'start',behavior:'instant'})");deck.focus()
                 for _ in range(total-1): p.keyboard.press('ArrowUp');p.wait_for_timeout(270)
                 assert deck.get_attribute('data-slide')=='1'
