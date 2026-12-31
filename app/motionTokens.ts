@@ -23,3 +23,6 @@ export const chapterMotion = {
   touchThreshold: 48,
   reducedLock: 250,
 }
+
+/** Political Multiverse chapter announcement cadence. */
+export const projectCut = { duration: 2.3 }

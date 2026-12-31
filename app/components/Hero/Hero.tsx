@@ -3,8 +3,9 @@ import { useMotionOn } from '../../MotionRoot'
 import type { PointerEvent } from 'react'
 import portrait from '../../assets/bojan.jpg'
 import { profile } from '../../content'
+import { GlyphStack } from '../GlyphStack/GlyphStack'
 import { ease } from '../../theme'
-import { Content, Cta, Eyebrow, Glow, HeroArt, HeroFact, Intro, Letter, Mask, ProjectLinks, Section, Ticker, Title, Track, Word } from './Hero.styles'
+import { Content, Cta, Eyebrow, Glow, HeroArt, HeroFact, Intro, Mask, ProjectLinks, Section, Ticker, Title, Track, Word } from './Hero.styles'
 import type { Point } from './Hero.types'
 
 export function Hero() {
@@ -36,7 +37,7 @@ export function Hero() {
                 animate={{ y: 0 }}
                 transition={{ duration: 0.9, delay: 0.15 + i * 0.08, ease }}
               >
-                {Array.from(word).map((letter, j) => <Letter key={j}>{letter}</Letter>)}
+                <GlyphStack text={word} />
               </Word>
             </Mask>
           ))}

@@ -87,6 +87,7 @@ export const Mask = styled.span`
 
 export const Word = styled(m.span)<{ $accent: boolean }>`
   display: inline-block;
+  letter-spacing: -.099em;
   ${({ $accent }) =>
     $accent &&
     css`
@@ -216,5 +217,4 @@ export const HeroArt = styled.div`
 export const Letter = styled.span`
   display: inline-block;
   margin-right: -0.033em;
-  text-shadow: 0.02em 0.025em 0 #52617b, 0.038em 0.05em 0 #25324a, 0.057em 0.07em 0.04em #000b;
 `

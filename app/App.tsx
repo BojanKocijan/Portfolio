@@ -1,3 +1,4 @@
+import { ProjectTransitionProvider } from './components/ProjectTransitions/ProjectTransitions'
 import { MotionRoot } from './MotionRoot'
 import { caseStudies } from './content'
 import { GlobalStyles } from './GlobalStyles'
@@ -14,6 +15,7 @@ import { Timeline } from './components/Timeline'
 export function App() {
   return (
     <MotionRoot>
+      <ProjectTransitionProvider>
       <GlobalStyles />
       <ScrollProgress />
       <Nav />
@@ -29,6 +31,7 @@ export function App() {
         <Recognition />
         <Contact />
       </main>
+    </ProjectTransitionProvider>
     </MotionRoot>
   )
 }

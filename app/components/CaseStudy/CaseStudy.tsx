@@ -10,9 +10,15 @@ import atticAfter from '../../assets/attic-after.webp'
 import bathroomBefore from '../../assets/bathroom-before.webp'
 import bathroomShower from '../../assets/bathroom-after-bath-shower.webp'
 import bathroomVanity from '../../assets/bathroom-after-bath-vanity.webp'
+import { projectVisual } from '../../projectVisuals'
+import remodoDashboard from '../../assets/remodo-dashboard.webp'
+import frankDashboard from '../../assets/frankbeam-demo-line-items.webp'
+import frankInvoice from '../../assets/frankbeam-invoice-flow.webp'
+import { ProjectBackdrop, useProjectOverview } from '../ProjectTransitions/ProjectTransitions'
+import { GlyphStack } from '../GlyphStack/GlyphStack'
 import { ScrollStory, type ScrollChapter } from '../ScrollStory/ScrollStory'
 import {
-  Badge, Chapters, Chip, Context, Fact, Fill, Index, Levels, Line, Name, navHeight, Note, ProductFrame, Rail, Role, RoomCaption, RoomChoice, RoomChoices, RoomFrame, RoomShowcase, RoomSwitch, SceneArt, SceneHead, SceneMetric, SceneStage, SceneVisual, Section, Statuses, Tabs, Tagline, Track, Visit, Visual,
+  Badge, Chapters, Chip, Context, Fact, Fill, Index, Levels, Line, Name, navHeight, Note, ProductFrame, Rail, Role, RoomCaption, RoomChoice, RoomChoices, RoomFrame, RoomShowcase, RoomSwitch, SceneArt, SceneHead, SceneMetric, SceneStage, SceneVisual, Section, Tabs, Tagline, Track, Visit, Visual,
 } from './CaseStudy.styles'
 import type { CaseStudyProps } from './CaseStudy.types'
 
@@ -119,33 +125,7 @@ function PoliticalMultiverseVisual({ accent }: { accent: string }) {
 }
 
 function FrankBeamVisual({ accent }: { accent: string }) {
-  const lines = [
-    { label: 'ReMoDo project plan', rate: 'Plan' },
-    { label: 'Tasks, costs and delivered work', rate: 'Track' },
-    { label: 'FrankBeam contractor invoice', rate: 'Invoice' },
-  ]
-  return (
-    <Visual $accent={accent} aria-hidden="true">
-      <small>Archived concept · planning to payment</small>
-      {lines.map((l, i) => (
-        <Line
-          key={l.label}
-          initial={{ opacity: 0, x: 24 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={viewport}
-          transition={{ delay: i * 0.18, duration: 0.6, ease }}
-        >
-          <span>{l.label}</span>
-          <Chip $accent={accent}>{l.rate}</Chip>
-        </Line>
-      ))}
-      <Statuses>
-        <span>Outstanding</span>
-        <span>Overdue</span>
-        <span>Paid</span>
-      </Statuses>
-    </Visual>
-  )
+  return <Visual $accent={accent}><ProductFrame><img src={frankDashboard} alt="Actual FrankBeam demo invoice preview with illustrative line items" loading="lazy" /></ProductFrame><small>Actual FrankBeam demo · illustrative test invoice</small></Visual>
 }
 
 function RoomVisual({ accent }: { accent: string }) {
@@ -169,7 +149,7 @@ function RoomVisual({ accent }: { accent: string }) {
       ],
     },
   }
-  const [room, setRoom] = useState<'bathroom' | 'attic'>('bathroom')
+  const [room, setRoom] = useState<'bathroom' | 'attic'>('attic')
   const [selected, setSelected] = useState(1)
   const { caption, detail, views } = rooms[room]
   const active = views[selected]
@@ -199,42 +179,7 @@ function RoomVisual({ accent }: { accent: string }) {
 }
 
 function RemodoVisual({ accent }: { accent: string }) {
-  const projects = [
-    { label: 'Kitchen', progress: 0.8 },
-    { label: 'Bathroom', progress: 0.55 },
-    { label: 'Roof', progress: 0.3 },
-  ]
-  return (
-    <Visual $accent={accent} aria-hidden="true">
-      <small>Illustrative · project dashboard concept</small>
-      {projects.map((p, i) => (
-        <Line
-          key={p.label}
-          initial={{ opacity: 0, x: 24 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={viewport}
-          transition={{ delay: i * 0.18, duration: 0.6, ease }}
-        >
-          <span>{p.label}</span>
-          <Track>
-            <Fill
-              $accent={accent}
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: p.progress }}
-              viewport={viewport}
-              transition={{ duration: 1.4, delay: 0.3 + i * 0.18, ease }}
-            />
-          </Track>
-        </Line>
-      ))}
-      <Tabs>
-        <span>Projects</span>
-        <span>Invoices</span>
-        <span>Workers</span>
-        <span>Reports</span>
-      </Tabs>
-    </Visual>
-  )
+  return <Visual $accent={accent}><ProductFrame><img src={remodoDashboard} alt="Actual ReMoDo demo dashboard showing an empty sample workspace" loading="lazy" /></ProductFrame><small>Actual public demo · empty sample workspace</small></Visual>
 }
 
 const visuals = {
@@ -273,7 +218,7 @@ const narrativeHeadlines: Record<CaseStudyData['id'], [string, string, string]> 
 function narrativeFor(study: CaseStudyData): ScrollChapter[] {
   const [problemHeadline, purposeHeadline, outcomeHeadline] = narrativeHeadlines[study.id]
   const chapters: ScrollChapter[] = [
-    { label: 'The problem', headline: problemHeadline, text: study.problem },
+    { label: 'The problem', headline: problemHeadline, text: study.problem, art: study.id === 'digitalai' ? {src: projectVisual('digitalai')!.art, alt: 'Abstract geometric deployment paths', caption: 'Editorial illustration · not a product screenshot'} : undefined },
     { label: 'The purpose', headline: purposeHeadline, text: study.why },
   ]
   study.steps.forEach((step, index) => {
@@ -283,6 +228,10 @@ function narrativeFor(study: CaseStudyData): ScrollChapter[] {
       text: step.text,
       art: study.id === 'coachcub' && index === 1
         ? { src: coachCubPoster, alt: 'CoachCub product overview with the app and its youth basketball identity', caption: 'Original CoachCub product visual', position: 'center top', product: true }
+        : study.id === 'remodo' && index === 1
+          ? { src: remodoDashboard, alt: 'Actual empty sample workspace in ReMoDo', caption: 'Actual public demo · empty sample workspace', product: true }
+        : study.id === 'frankbeam' && index === 1
+          ? { src: frankInvoice, alt: 'Actual FrankBeam five-step invoice creation flow', caption: 'Actual FrankBeam demo · invoice creation', product: true }
         : study.id === 'roomtransformations' && index === 2
           ? { src: atticAfter, alt: 'Finished attic with vaulted white ceiling and living space', caption: 'Original photograph · attic transformation' }
           : study.id === 'politicalmultiverse' && index === 1
@@ -307,6 +256,7 @@ function narrativeFor(study: CaseStudyData): ScrollChapter[] {
 }
 
 export function CaseStudy({ study, chapter }: CaseStudyProps) {
+  const overviewRef = useProjectOverview<HTMLDivElement>(study.id)
   const { accent } = study
   const story = narrativeFor(study)
   const remodeling = caseStudies.filter(item => item.status !== 'featured')
@@ -328,10 +278,11 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
           <strong>{study.index} — {study.name}</strong> <span>· {study.role}</span>
         </Context>
       </Rail>
-      <SceneStage data-scene={study.id}>
+      <SceneStage data-scene={study.id} ref={overviewRef} tabIndex={0} aria-label={study.name + " project overview"}>
+        {study.id === "digitalai" && <ProjectBackdrop world={study.id} />}
         <SceneHead>
           <Index $accent={accent}>{chapter ? (chapter === 1 ? '04 — Case study · Chapter 01' : `Chapter 0${chapter} · ${study.status === 'archived' ? 'Archived experiment' : 'Concept'}`) : `${study.index} — Case study`}</Index>
-          <Name as={chapter && chapter > 1 ? 'h3' : 'h2'} id={chapter === 1 ? 'home-remodeling-title' : undefined} aria-label={chapter === 1 ? 'FrankBeam — Home Remodeling Ecosystem' : undefined} ref={nameRef}>{chapter === 1 ? <>FrankBeam<span>Home Remodeling Ecosystem</span></> : chapter === 3 ? 'FrankBeam: contractor workflow' : study.name}</Name>
+          <Name as={chapter && chapter > 1 ? 'h3' : 'h2'} id={chapter === 1 ? 'home-remodeling-title' : undefined} aria-label={chapter === 1 ? 'FrankBeam — Home Remodeling Ecosystem' : undefined} ref={nameRef}>{chapter === 1 ? <><GlyphStack text="FrankBeam" /><span className="case-subtitle"><GlyphStack text="Home Remodeling Ecosystem" /></span></> : chapter === 3 ? <><GlyphStack text='FrankBeam' /><span className='case-subtitle'><GlyphStack text='Contractor workflow' /></span></> : <GlyphStack text={study.name} />}</Name>
           <Tagline>{chapter === 1 ? 'One remodeling journey: visual outcome, planning, delivery and payment.' : study.tagline}</Tagline>
           <Role>{chapter === 1 ? 'Room Transformations · Visual outcome · Archived umbrella vision' : study.role}</Role>
           {study.note && <Note>{study.note}</Note>}
@@ -352,7 +303,7 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
           </SceneVisual>
         )}
         <SceneMetric>
-          <Fact $accent={accent}><span className="display-echo" aria-hidden="true">{study.scale.value}</span><strong>{study.scale.value}</strong><span>{chapter === 1 ? 'Connected explorations: visual outcome, planning, contractor workflow' : study.scale.label}</span></Fact>
+          <Fact $accent={accent}><span className="display-echo" aria-hidden="true"><GlyphStack text={study.scale.value} /></span><strong><GlyphStack text={study.scale.value} /></strong><span>{chapter === 1 ? 'Rooms in the original renovation gallery' : study.scale.label}</span></Fact>
           {study.url && (
             <Visit $accent={accent} href={study.url} target="_blank" rel="noopener noreferrer">
               {chapter === 1 ? 'Explore the original gallery' : study.linkLabel ?? `Visit ${study.url.replace('https://', '')}`} ↗

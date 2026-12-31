@@ -3,7 +3,9 @@ import { m } from 'framer-motion'
 import { colors, fonts } from '../../theme'
 
 export const Section = styled.section`
-  padding: clamp(58px, 10vw, 130px) clamp(20px, 5vw, 72px);
+  position:relative; isolation:isolate; display:grid; align-items:center;
+  padding: clamp(40px, 7vw, 85px) clamp(20px, 5vw, 72px);
+  min-height:calc(100dvh - var(--portfolio-nav-offset));
   background: radial-gradient(ellipse at 85% 12%,#243149 0%, transparent 58%), repeating-linear-gradient(90deg, transparent 0 89px,#40537019 90px), #0c111a;
   border-top: 1px solid ${colors.line};
   overflow: clip;
@@ -21,7 +23,7 @@ export const Panel = styled.div`
   > * { min-width: 0; }
 
   @media (min-width: 900px) {
-    grid-template-columns: minmax(0,1.2fr) minmax(0,1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
   }
 `
@@ -39,7 +41,6 @@ export const Title = styled.h2`
   font-size: clamp(2.9rem, 6vw, 6rem);
   line-height: 1.08;
   letter-spacing: -0.07em;
-  text-shadow: .022em .03em 0 #465264, .04em .055em 0 #202b3c, .06em .08em .04em #0009;
 `
 
 export const Text = styled.p`
@@ -152,7 +153,7 @@ export const Stat = styled.div`
   strong {
     display: block;
     font-family: ${fonts.display};
-    font-size: clamp(4.2rem, 9vw, 8rem);
+    font-size: clamp(2.4rem, 7vw, 6rem);
     line-height: 0.95;
     letter-spacing: -0.075em;
     color: ${colors.accent};

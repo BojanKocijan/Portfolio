@@ -82,7 +82,14 @@ export const SceneStage = styled.div`
       repeating-linear-gradient(0deg, transparent 0 49px, #8cb8d413 50px);
   }
 
-  &[data-scene="frankbeam"] { min-height: 0; opacity: .94; padding-block: 48px; }
+  &[data-scene="frankbeam"] { opacity: .94; padding-block: 48px; }
+  @media (min-width: 900px) {
+    &[data-scene="frankbeam"], &[data-scene="remodo"] {
+      min-height: calc(100dvh - var(--portfolio-nav-offset));
+      padding-block: 40px;
+      gap: 24px clamp(40px, 7vw, 140px);
+    }
+  }
 `
 
 export const SceneHead = styled.div`
@@ -156,12 +163,13 @@ export const Name = styled.h2`
   font-size: clamp(3.1rem, 9.5vw, 9rem);
   line-height: 1;
   letter-spacing: -0.085em;
-  text-shadow: .018em .027em 0 #465264, .035em .047em 0 #202b3c, .055em .07em .05em #000a;
   overflow-wrap: break-word;
-  > span { display: block; margin-top: .18em; font-size: .45em; line-height: 1.15; letter-spacing: -.035em; text-shadow: none; }
+  [data-scene="frankbeam"] & { font-size: clamp(2.8rem, 5.2vw, 6.7rem); }
+  > .case-subtitle { display: block; margin-top: .18em; font-size: .45em; line-height: 1.15; letter-spacing: -.035em; }
 
   @media (min-width: 960px) {
     font-size: clamp(4rem, 7.6vw, 9rem);
+    [data-scene="frankbeam"] & { font-size: clamp(3.2rem, 5.2vw, 6.7rem); }
   }
 `
 
@@ -553,12 +561,13 @@ export const Fact = styled.div<{ $accent: string }>`
     color: ${({ $accent }) => $accent};
     font-family: ${fonts.display};
     font-size: clamp(7rem, 17.5vw, 17rem);
+    @media (min-width: 900px) { [data-scene="frankbeam"] &, [data-scene="remodo"] & { font-size: clamp(7rem, 12vw, 17rem); } }
     font-weight: 700;
     line-height: 0.88;
     letter-spacing: -0.085em;
   }
 
-  span { font-size: 1rem; color: ${colors.muted}; max-width: 28ch; }
+  > span:not(.display-echo) { font-size: 1rem; color: ${colors.muted}; max-width: 28ch; }
 `
 
 export const ProductFrame = styled.figure`
