@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import type { CaseStudyData } from '../../content'
+import { caseStudies, type CaseStudyData } from '../../content'
 import { ease } from '../../theme'
 import coachCubMontage from '../../assets/coachcub-montage.jpg'
 import coachCubPoster from '../../assets/coachcub-overview.jpg'
@@ -10,9 +10,9 @@ import atticAfter from '../../assets/attic-after.webp'
 import bathroomBefore from '../../assets/bathroom-before.webp'
 import bathroomShower from '../../assets/bathroom-after-bath-shower.webp'
 import bathroomVanity from '../../assets/bathroom-after-bath-vanity.webp'
-import { Reveal } from '../Reveal'
+import { ScrollStory, type ScrollChapter } from '../ScrollStory/ScrollStory'
 import {
-  Arrow, Badge, Block, Chapters, Chip, Comparison, ComparisonHead, Context, Fact, Fill, Index, Levels, Line, Name, navHeight, Note, ProductFrame, Rail, Role, RoomCaption, RoomChoice, RoomChoices, RoomFrame, RoomShowcase, RoomSwitch, SceneArt, SceneHead, SceneMetric, SceneStage, SceneVisual, Section, Statuses, Step, Story, Tabs, Tagline, Track, Visit, Visual, Wide, WideSteps,
+  Badge, Chapters, Chip, Context, Fact, Fill, Index, Levels, Line, Name, navHeight, Note, ProductFrame, Rail, Role, RoomCaption, RoomChoice, RoomChoices, RoomFrame, RoomShowcase, RoomSwitch, SceneArt, SceneHead, SceneMetric, SceneStage, SceneVisual, Section, Statuses, Tabs, Tagline, Track, Visit, Visual,
 } from './CaseStudy.styles'
 import type { CaseStudyProps } from './CaseStudy.types'
 
@@ -261,8 +261,58 @@ function usePassed(ref: RefObject<HTMLElement | null>, offset: number) {
   return passed
 }
 
+const narrativeHeadlines: Record<CaseStudyData['id'], [string, string, string]> = {
+  digitalai: ['Speed without losing control', 'Give designers more time to design', 'One governed workflow'],
+  coachcub: ['Training had three disconnected stories', 'Make the next training meaningful', 'Real development, not more screen time'],
+  politicalmultiverse: ['Beyond fixed conclusions', 'Let people explore the consequences', 'Independent judgment, informed by evidence'],
+  roomtransformations: ['A renovation is more than photographs', 'Show how the room gets there', 'From visual result to planning'],
+  remodo: ['Work is scattered across tools', 'One place to organise the renovation', 'Connect the plan to the people'],
+  frankbeam: ['From plan to payment, in fragments', 'Imagine the entire remodeling journey', 'A deliberate decision to move on'],
+}
+
+function narrativeFor(study: CaseStudyData): ScrollChapter[] {
+  const [problemHeadline, purposeHeadline, outcomeHeadline] = narrativeHeadlines[study.id]
+  const chapters: ScrollChapter[] = [
+    { label: 'The problem', headline: problemHeadline, text: study.problem },
+    { label: 'The purpose', headline: purposeHeadline, text: study.why },
+  ]
+  study.steps.forEach((step, index) => {
+    chapters.push({
+      label: study.stepsHeading ?? 'Design decision',
+      headline: step.title,
+      text: step.text,
+      art: study.id === 'coachcub' && index === 1
+        ? { src: coachCubPoster, alt: 'CoachCub product overview with the app and its youth basketball identity', caption: 'Original CoachCub product visual', position: 'center top', product: true }
+        : study.id === 'roomtransformations' && index === 2
+          ? { src: atticAfter, alt: 'Finished attic with vaulted white ceiling and living space', caption: 'Original photograph · attic transformation' }
+          : study.id === 'politicalmultiverse' && index === 1
+            ? { src: politicalHero, alt: 'Fictional contrasting city futures seen by three people', caption: 'Original fictional illustration · not evidence' }
+            : undefined,
+    })
+  })
+  if (study.security) chapters.push({
+    label: 'Governance', headline: study.security.heading,
+    details: <dl>{study.security.items.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.text}</dd></div>)}</dl>,
+  })
+  if (study.comparison) chapters.push({
+    label: 'Before and after', headline: study.comparison.heading,
+    details: <ul className="story-compare">{study.comparison.rows.map(row => <li key={row.before}>{row.before} → {row.after}</li>)}</ul>,
+  })
+  chapters.push({
+    label: study.status === 'archived' ? 'The decision to stop' : 'The outcome',
+    headline: outcomeHeadline,
+    text: study.learning,
+  })
+  return chapters
+}
+
 export function CaseStudy({ study, chapter }: CaseStudyProps) {
   const { accent } = study
+  const story = narrativeFor(study)
+  const remodeling = caseStudies.filter(item => item.status !== 'featured')
+  const remodelingStories = remodeling.map(item => narrativeFor(item).length)
+  const offset = chapter ? remodelingStories.slice(0, chapter - 1).reduce((a, b) => a + b, 0) : 0
+  const total = chapter ? remodelingStories.reduce((a, b) => a + b, 0) : story.length
   const VisualComponent = visuals[study.id]
   const nameRef = useRef<HTMLHeadingElement>(null)
   const showContext = usePassed(nameRef, navHeight)
@@ -310,73 +360,8 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
           )}
         </SceneMetric>
       </SceneStage>
-      <Wide>
-        <Story>
-          <Block><h3>The problem</h3><p>{study.problem}</p></Block>
-          <Block><h3>Why I built it</h3><p>{study.why}</p></Block>
-        </Story>
-        {study.id === 'coachcub' && <CoachCubVisual accent={accent} />}
-        <div>
-          <Block>
-            <h3>{study.stepsHeading ?? 'What I designed'}</h3>
-          </Block>
-          <WideSteps $columns={4}>
-            {study.steps.map((s) => (
-              <Step key={s.title} $accent={accent}>
-                <strong>{s.title}</strong>
-                <span>{s.text}</span>
-              </Step>
-            ))}
-          </WideSteps>
-        </div>
-        <Reveal>
-          <Block>
-            <h3>{study.status === 'archived' ? 'Why I moved on' : 'What I learned'}</h3>
-            <p>{study.learning}</p>
-          </Block>
-        </Reveal>
-        {study.security && (
-          <div>
-            <Block>
-              <h3>{study.security.heading}</h3>
-            </Block>
-            <WideSteps $columns={3}>
-              {study.security.items.map((s) => (
-                <Step key={s.title} $accent={accent}>
-                  <strong>{s.title}</strong>
-                  <span>{s.text}</span>
-                </Step>
-              ))}
-            </WideSteps>
-          </div>
-        )}
-        {study.comparison && (
-          <div>
-            <Block>
-              <h3>{study.comparison.heading}</h3>
-            </Block>
-            <ComparisonHead $accent={accent} aria-hidden="true">
-              <span>Before</span>
-              <span>After</span>
-            </ComparisonHead>
-            <Comparison $accent={accent}>
-              {study.comparison.rows.map((r) => (
-                  <li key={r.before}>
-                    <div>
-                      <small>Before</small>
-                      <span>{r.before}</span>
-                    </div>
-                    <Arrow $accent={accent} aria-hidden="true">→</Arrow>
-                    <div>
-                      <small>After</small>
-                      <span>{r.after}</span>
-                    </div>
-                  </li>
-              ))}
-            </Comparison>
-          </div>
-        )}
-      </Wide>
+      <ScrollStory world={study.id} name={chapter ? `FrankBeam · ${study.name}` : study.name} accent={accent}
+        chapters={story} offset={offset} total={total} />
     </Section>
   )
 }
