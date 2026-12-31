@@ -2,7 +2,7 @@ import { MotionConfig } from 'framer-motion'
 import { caseStudies } from './content'
 import { GlobalStyles } from './GlobalStyles'
 import { About } from './components/About'
-import { CaseStudy } from './components/CaseStudy'
+import { CaseStudy, RemodelingCaseStudy } from './components/CaseStudy'
 import { Contact } from './components/Contact'
 import { DesignForge } from './components/DesignForge'
 import { Nav } from './components/Nav'
@@ -19,12 +19,13 @@ export function App() {
       <Nav />
       <main>
         <Hero />
-        {caseStudies.map((study) => (
+        {caseStudies.filter((study) => study.status === 'featured').map((study) => (
           <CaseStudy key={study.id} study={study} />
         ))}
+        <DesignForge />
+        <RemodelingCaseStudy studies={caseStudies.filter((study) => study.status !== 'featured')} />
         <Timeline />
         <About />
-        <DesignForge />
         <Recognition />
         <Contact />
       </main>

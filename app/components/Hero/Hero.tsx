@@ -20,7 +20,7 @@ export function Hero() {
       <Glow animate={{ x: pos.x, y: pos.y }} transition={{ type: 'spring', stiffness: 40, damping: 20 }} aria-hidden="true" />
       <Content>
         <Eyebrow initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
-          {profile.title} · Digital.ai · Founder of CoachCub and FrankBeam
+          {profile.title} · Digital.ai · Founder of CoachCub · Independent product creator
         </Eyebrow>
         <Title aria-label={profile.headline.join(' ')}>
           {profile.headline.map((word, i) => (
