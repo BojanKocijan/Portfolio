@@ -68,12 +68,13 @@ export const Eyebrow = styled(m.p)`
 `
 
 export const Title = styled.h1`
-  font-family: ${fonts.display};
+  font-family: ${fonts.headline};
   font-size: clamp(3.4rem, 8vw, 8.5rem);
-  font-weight: 700;
+  font-weight: 900;
   line-height: 0.98;
   letter-spacing: -0.066em;
   max-width: 12ch;
+  @media (max-width: 390px) { font-size: clamp(2.8rem, 12.5vw, 3.4rem); }
   display: flex;
   flex-wrap: wrap;
   column-gap: 0.25em;
@@ -87,7 +88,7 @@ export const Mask = styled.span`
 
 export const Word = styled(m.span)<{ $accent: boolean }>`
   display: inline-block;
-  letter-spacing: -.099em;
+  letter-spacing: -.075em;
   ${({ $accent }) =>
     $accent &&
     css`
@@ -151,7 +152,8 @@ export const HeroFact = styled.div`
 
   strong {
     color: ${colors.text};
-    font-family: ${fonts.display};
+    font-family: ${fonts.headline};
+    font-weight: 900;
     font-size: clamp(4rem, 10vw, 7.5rem);
     line-height: 0.9;
     letter-spacing: -0.07em;

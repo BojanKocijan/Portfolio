@@ -21,3 +21,14 @@ export const projectVisuals = [...cases.slice(0,3), {
   art:charterline, ground:'#0c111a', caption:'Editorial illustration · governance architecture',
 }, ...cases.slice(3)]
 export const projectVisual = (world:string) => projectVisuals.find(p=>p.world===world)
+
+/** Each forward cut poses the next human problem rather than showing a gallery label. */
+export const projectBridge = (world:string) => ({
+  digitalai: 'How can teams move faster without losing control?',
+  coachcub: 'How can one better practice help a child grow?',
+  politicalmultiverse: 'What if better decisions mattered beyond the court?',
+  charterline: 'Who stays in charge when AI writes the code?',
+  roomtransformations: 'Could a visual story make a renovation easier to understand?',
+  remodo: 'A finished room still hides the decisions that built it.',
+  frankbeam: 'How do we connect work delivered to a clear invoice?',
+} as Record<string,string>)[world]

@@ -25,7 +25,8 @@ export const Card = styled.div`
   background: ${colors.surface};
 
   h3 {
-    font-family: ${fonts.display};
+    font-family: ${fonts.headline};
+    font-weight: 900;
     font-size: 1.2rem;
     margin-bottom: 18px;
   }

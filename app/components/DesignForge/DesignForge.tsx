@@ -20,8 +20,8 @@ export function DesignForge() {
         </Panel>
       </Section>
       <ScrollStory world="charterline" name={designForge.name} accent="#b7c5ff" chapters={[
+        { label: 'The problem', headline: 'A shared way to work', text: designForge.text, art: {src:projectVisual('charterline')!.art,alt:'Abstract Neo Deco governance architecture',caption:'Editorial illustration · governance architecture'} },
         { label: 'The framework', headline: 'Laws, agents and skills', detailItems: designForge.stats.map(s => <Stat key={s.label}><strong>{s.value}</strong><span>{s.label}</span></Stat>) },
-        { label: 'The purpose', headline: 'A shared way to work', text: designForge.text, art: {src:projectVisual('charterline')!.art,alt:'Abstract Neo Deco governance architecture',caption:'Editorial illustration · governance architecture'} },
         { label: 'The decisions', headline: 'Rules before code', detailItems: designForge.rules.map(rule => <ul key={rule}><li>{rule}</li></ul>) },
         { label: 'Product craft', headline: 'Reusable skills', detailHeading: 'Skills', detailItems: designForge.skills.map(skill => <SkillChips key={skill}><span>{skill}</span></SkillChips>) },
         { label: 'Accountability', headline: 'People retain authority', detailHeading: 'How the work stays accountable', detailItems: designForge.habits.map(habit => <HabitChips key={habit}><span>{habit}</span></HabitChips>) },

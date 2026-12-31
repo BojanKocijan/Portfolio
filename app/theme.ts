@@ -10,6 +10,7 @@ export const colors = {
 }
 
 export const fonts = {
+  headline: "'Archivo', 'Arial Narrow', Arial, sans-serif",
   display: "'Space Grotesk', system-ui, sans-serif",
   body: "'Inter', system-ui, sans-serif",
 }

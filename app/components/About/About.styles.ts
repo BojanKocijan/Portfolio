@@ -17,9 +17,9 @@ export const Label = styled.p`
 `
 
 export const Lead = styled.h2`
-  font-family: ${fonts.display};
+  font-family: ${fonts.headline};
   font-size: clamp(2rem, 5vw, 4rem);
-  font-weight: 600;
+  font-weight: 900;
   line-height: 1.1;
   letter-spacing: -0.03em;
   max-width: 18ch;
@@ -65,7 +65,8 @@ export const Pillar = styled.li`
   }
 
   h3 {
-    font-family: ${fonts.display};
+    font-family: ${fonts.headline};
+    font-weight: 900;
     font-size: 1.25rem;
     margin-bottom: 6px;
   }

@@ -159,7 +159,8 @@ export const Index = styled.p<{ $accent: string }>`
 `
 
 export const Name = styled.h2`
-  font-family: ${fonts.display};
+  font-family: ${fonts.headline};
+  font-weight: 900;
   font-size: clamp(3.1rem, 9.5vw, 9rem);
   line-height: 1;
   letter-spacing: -0.085em;
@@ -552,17 +553,17 @@ export const Fact = styled.div<{ $accent: string }>`
   .display-echo {
     position: absolute; z-index: -1; pointer-events: none; user-select: none;
     right: -0.37em; top: -.23em; max-width: none;
-    font: 700 clamp(16rem, 34vw, 36rem)/.8 ${fonts.display};
+    font: 900 clamp(16rem, 34vw, 36rem)/.8 ${fonts.headline};
     letter-spacing: -.105em; color: ${({ $accent }) => $accent}; opacity: .14;
     @media (max-width: 899px) { right: -.2em; }
   }
 
   strong {
     color: ${({ $accent }) => $accent};
-    font-family: ${fonts.display};
+    font-family: ${fonts.headline};
     font-size: clamp(7rem, 17.5vw, 17rem);
     @media (min-width: 900px) { [data-scene="frankbeam"] &, [data-scene="remodo"] & { font-size: clamp(7rem, 12vw, 17rem); } }
-    font-weight: 700;
+    font-weight: 900;
     line-height: 0.88;
     letter-spacing: -0.085em;
   }

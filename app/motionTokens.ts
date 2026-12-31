@@ -25,4 +25,4 @@ export const chapterMotion = {
 }
 
 /** Political Multiverse chapter announcement cadence. */
-export const projectCut = { duration: 2.3 }
+export const projectCut = { duration: 2.3, zoomAt: .60, cardEase: [.16,1,.3,1] as const, zoomEase: [.7,0,.84,0] as const }
