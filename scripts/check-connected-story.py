@@ -14,6 +14,14 @@ with sync_playwright() as pw:
         page = ctx.new_page(); errors=[]; page.on('pageerror',lambda e: errors.append(str(e)))
         page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='networkidle')
         page.wait_for_timeout(300)
+        page.screenshot(path=str(out/f'hero-{width}.png'))
+        # Native title words must remain distinct and never wrap within a word
+        # at standard 320/390/1280 viewports.
+        gap_probe="""e=>{const words=[...e.querySelectorAll('.glyph-word')], pairs=[];for(let i=1;i<words.length;i++){const a=words[i-1].getBoundingClientRect(),b=words[i].getBoundingClientRect();if(Math.abs(a.top-b.top)<3)pairs.push((b.left-a.right)/parseFloat(getComputedStyle(words[i]).fontSize));} const split=words.filter(w=>{const r=document.createRange();r.selectNodeContents(w.querySelector('.glyph-native'));return [...r.getClientRects()].length>1;}).map(w=>w.textContent);return {pairs,split};}"""
+        for heading in page.locator('h1, [data-scene] h2, [data-scene] h3').all():
+            gap=heading.evaluate(gap_probe)
+            assert all(x>=.10 for x in gap['pairs']),(width,'overview word gap',gap)
+            assert not gap['split'],(width,'split overview title',gap)
         decks=page.locator('.story-sequence .story-deck')
         assert decks.count()==7
         proofs=set(); visited=0
@@ -26,6 +34,10 @@ with sync_playwright() as pw:
             actual=[]
             for n in range(total):
                 active=deck.locator('.story-page[data-active=true]')
+                active.locator('[data-screen-proof] img').evaluate_all("imgs=>Promise.all(imgs.map(i=>i.decode()))")
+                gap=active.locator('h3').evaluate(gap_probe)
+                assert all(x>=.10 for x in gap['pairs']),(width,world,n,'word gap',gap)
+                assert not gap['split'],(width,world,n,'split headline word',gap)
                 m=active.evaluate("""e=>{const c=e.querySelector('.story-page-copy').getBoundingClientRect(),h=e.querySelector('.story-page-chrome').getBoundingClientRect(),r=e.getBoundingClientRect(),a=e.querySelector('[data-screen-proof]'),cap=e.querySelector('.story-page-caption')?.getBoundingClientRect(); return {captionTop:cap?.top,chapter:e.dataset.storyChapter,copyTop:c.top,copyRight:c.right,copyBottom:c.bottom,chromeBottom:h.bottom,slideBottom:r.bottom,flow:e.parentElement.hasAttribute('data-flow'),next:e.querySelector('.story-swipe-hint').textContent,imgs:a?[...a.querySelectorAll('img')].map(i=>({width:i.getBoundingClientRect().width, height:i.getBoundingClientRect().height,top:i.getBoundingClientRect().top,bottom:i.getBoundingClientRect().bottom,right:i.getBoundingClientRect().right,left:i.getBoundingClientRect().left,src:i.currentSrc,loaded:i.complete&&i.naturalWidth>0})):[]}}""")
                 assert not m['flow'] and m['copyTop']>=m['chromeBottom']-2 and m['copyBottom']<=m['slideBottom']+.1, (width,world,n,m)
                 assert m['next'].strip(), (width,world,n,m)

@@ -22,6 +22,8 @@ export const GlobalStyles = createGlobalStyle`
   *, *::before, *::after { box-sizing: border-box; }
   html {
     --portfolio-headline-font: ${fonts.headline};
+    --portfolio-headline-tracking: -.034em;
+    --portfolio-headline-word-space: .12em;
     --portfolio-safe-top: env(safe-area-inset-top, 0px);
     --portfolio-safe-bottom: env(safe-area-inset-bottom, 0px);
     --portfolio-nav-offset: calc(57px + var(--portfolio-safe-top));
@@ -49,7 +51,7 @@ export const GlobalStyles = createGlobalStyle`
   }
   section[id] { scroll-margin-top: 0; }
   h1, h2, h3, p, figure { margin: 0; }
-  h1, h2, h3 { text-wrap: balance; font-family: ${fonts.headline}; font-weight: 900; font-synthesis: none; }
+  h1, h2, h3 { text-wrap: balance; font-family: ${fonts.headline}; font-weight: 900; font-synthesis: none; word-spacing: var(--portfolio-headline-word-space); }
   p, li { overflow-wrap: break-word; }
   a { color: inherit; }
   ::selection { background: ${colors.accent}; color: ${colors.bg}; }

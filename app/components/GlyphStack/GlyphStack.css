@@ -1,4 +1,4 @@
-.glyph-stack { display: inline; }
+.glyph-stack { display: inline; word-spacing: var(--portfolio-headline-word-space, .12em); }
 .glyph-word {
   display: inline-block; max-width: 100%; position: relative; vertical-align: baseline;
   white-space: normal; overflow-wrap: anywhere;

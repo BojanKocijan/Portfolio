@@ -87,7 +87,7 @@
   width: min(100%, 1020px); display: grid; gap: var(--copy-gap);
 }
 .story-page-label { color: var(--story-accent); font-weight: 700; font-size: .83rem; letter-spacing: .13em; text-transform: uppercase; }
-.story-page h3 { font-size: clamp(2.2rem, min(7vw, 9svh), 7.5rem); font-family: var(--portfolio-headline-font); font-weight: 900; font-synthesis: none; line-height: .98; letter-spacing: -.065em; text-wrap: balance; }
+.story-page h3 { font-size: clamp(2.2rem, min(7vw, 9svh), 7.5rem); font-family: var(--portfolio-headline-font); font-weight: 900; font-synthesis: none; line-height: .98; letter-spacing: var(--portfolio-headline-tracking); text-wrap: balance; }
 .story-page-summary { max-width: 62ch; font-size: clamp(1rem, 2vw, 1.56rem); line-height: 1.42; color: #f0f3f6; }
 .story-detail-heading { margin: 0; color: #e4e9ef; font-size: .79rem; font-weight: 650; letter-spacing: .10em; text-transform: uppercase; }
 .story-page-details { width: min(100%, 820px); color: #e4e9ef; line-height: 1.35; }
