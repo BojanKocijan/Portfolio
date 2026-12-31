@@ -131,11 +131,11 @@ html[data-motion="off"] .story-deck { scroll-snap-align: none; }
 .story-page[data-story-chapter="6"] .story-page-ground {
   background: radial-gradient(ellipse at 0% 40%, var(--world-wash), transparent 68%), var(--world-ground);
 }
-.story-page[data-screen-page] .story-page-copy { width: min(53%, 740px); }
+.story-page[data-screen-page] .story-page-copy { width: min(46%, 710px); }
 .story-page-art[data-screen-proof] {
   display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 32px);
   inset: clamp(80px, 13vh, 132px) var(--deck-x) clamp(70px, 11vh, 110px) auto;
-  width: min(48%, 690px); background: transparent; padding: 8px;
+  width: min(48%, 690px); background: transparent; padding: 8px; z-index: 0; pointer-events: none;
 }
 .story-page-art[data-screen-proof] img {
   flex: 0 1 auto; width: auto; height: auto; max-width: calc(50% - 10px); max-height: 100%;

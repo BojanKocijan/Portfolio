@@ -223,6 +223,15 @@ const narrativeHeadlines: Record<CaseStudyData['id'], [string, string, string]> 
   frankbeam: ['From plan to payment, in fragments', 'Imagine the entire remodeling journey', 'A deliberate decision to move on'],
 }
 
+const journeyLabels: Record<CaseStudyData['id'], string[]> = {
+  digitalai: ['01 · Foundation', '02 · Governance', '03 · Contribution', '04 · Evidence'],
+  coachcub: ['01 · Plan', '02 · Court', '03 · Parents', '04 · Growth', '05 · Club beta'],
+  politicalmultiverse: ['01 · History', '02 · Future', '03 · Evidence', '04 · Reflection'],
+  roomtransformations: ['01 · Project', '02 · Costs', '03 · Results', '04 · Navigation'],
+  remodo: ['01 · Plan', '02 · Budget', '03 · People', '04 · Tools'],
+  frankbeam: ['01 · Work', '02 · Invoice', '03 · Payment', '04 · Product judgment'],
+}
+
 const coachCubProof: ScrollChapter['art'][] = [
   { src: coachPlanner, alt: 'Training planner with a sample youth session and an upcoming training', companion: { src: coachGamePlan, alt: 'Sample game plan with a starting lineup' }, caption: 'Public product preview · planning', product: true, screens: true },
   { src: playerTracker, alt: 'Sample player game-stat tracker with scoring and activity controls', companion: { src: coachGameNumbers, alt: 'Sample completed game with team and player numbers' }, caption: 'Public product preview · game activity', product: true, screens: true },
@@ -239,7 +248,7 @@ function narrativeFor(study: CaseStudyData): ScrollChapter[] {
   ]
   study.steps.forEach((step, index) => {
     chapters.push({
-      label: study.id === 'coachcub' ? ['01 · Plan', '02 · Court', '03 · Parents', '04 · Growth', '05 · Club beta'][index] : study.stepsHeading ?? 'Design decision',
+      label: journeyLabels[study.id][index] ?? study.stepsHeading ?? 'Design decision',
       headline: step.title,
       text: step.text,
       art: study.id === 'coachcub'

@@ -26,7 +26,7 @@ with sync_playwright() as pw:
             actual=[]
             for n in range(total):
                 active=deck.locator('.story-page[data-active=true]')
-                m=active.evaluate("""e=>{const c=e.querySelector('.story-page-copy').getBoundingClientRect(),h=e.querySelector('.story-page-chrome').getBoundingClientRect(),r=e.getBoundingClientRect(),a=e.querySelector('[data-screen-proof]'),cap=e.querySelector('.story-page-caption')?.getBoundingClientRect(); return {captionTop:cap?.top,chapter:e.dataset.storyChapter,copyTop:c.top,copyBottom:c.bottom,chromeBottom:h.bottom,slideBottom:r.bottom,flow:e.parentElement.hasAttribute('data-flow'),next:e.querySelector('.story-swipe-hint').textContent,imgs:a?[...a.querySelectorAll('img')].map(i=>({width:i.getBoundingClientRect().width, height:i.getBoundingClientRect().height,top:i.getBoundingClientRect().top,bottom:i.getBoundingClientRect().bottom,right:i.getBoundingClientRect().right,left:i.getBoundingClientRect().left,src:i.currentSrc,loaded:i.complete&&i.naturalWidth>0})):[]}}""")
+                m=active.evaluate("""e=>{const c=e.querySelector('.story-page-copy').getBoundingClientRect(),h=e.querySelector('.story-page-chrome').getBoundingClientRect(),r=e.getBoundingClientRect(),a=e.querySelector('[data-screen-proof]'),cap=e.querySelector('.story-page-caption')?.getBoundingClientRect(); return {captionTop:cap?.top,chapter:e.dataset.storyChapter,copyTop:c.top,copyRight:c.right,copyBottom:c.bottom,chromeBottom:h.bottom,slideBottom:r.bottom,flow:e.parentElement.hasAttribute('data-flow'),next:e.querySelector('.story-swipe-hint').textContent,imgs:a?[...a.querySelectorAll('img')].map(i=>({width:i.getBoundingClientRect().width, height:i.getBoundingClientRect().height,top:i.getBoundingClientRect().top,bottom:i.getBoundingClientRect().bottom,right:i.getBoundingClientRect().right,left:i.getBoundingClientRect().left,src:i.currentSrc,loaded:i.complete&&i.naturalWidth>0})):[]}}""")
                 assert not m['flow'] and m['copyTop']>=m['chromeBottom']-2 and m['copyBottom']<=m['slideBottom']+.1, (width,world,n,m)
                 assert m['next'].strip(), (width,world,n,m)
                 if m.get('captionTop') is not None: assert m['copyBottom']<=m['captionTop']+1,(width,world,n,'caption overlaps copy',m)
@@ -38,6 +38,8 @@ with sync_playwright() as pw:
                         assert i['loaded'] and i['width']>45 and i['height']>90,(width,m)
                         if width<600:
                             assert i['bottom']<=m['copyTop']+5,(width,m)
+                        else:
+                            assert i['left']>=m['copyRight']-1,(width,m)
                         proofs.add(i['src'].rsplit('/',1)[1])
                     if m['chapter']=='3':
                         page.screenshot(path=str(out/f'coachcub-planning-{width}.png'))
