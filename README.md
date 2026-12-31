@@ -1,6 +1,6 @@
 # Portfolio
 
-Animated portfolio of **Bojan Kocijan**, UX Manager. Dark, cinematic and scroll-driven.
+Animated portfolio of **Bojan Kocijan**, UX Manager. Dark cinematic, scroll-led editorial storytelling: full-bleed product art, dimensional display lettering and project milestones.
 
 Built with Vite, React, TypeScript, styled-components and Framer Motion.
 

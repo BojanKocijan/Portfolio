@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, RefObject } from 'react'
-import { animate, useInView, useReducedMotion } from 'framer-motion'
+import type { RefObject } from 'react'
 import type { CaseStudyData } from '../../content'
 import { ease } from '../../theme'
+import coachCubMontage from '../../assets/coachcub-montage.jpg'
+import coachCubPoster from '../../assets/coachcub-overview.jpg'
+import politicalHero from '../../assets/political-multiverse.webp'
 import roomBefore from '../../assets/room-before.jpg'
 import roomAfter from '../../assets/room-after.jpg'
 import { Reveal } from '../Reveal'
 import {
-  After, Arrow, Badge, Block, Chapters, Chip, Compare, Comparison, ComparisonHead, Context, Fill, Grid, Handle, Index, Levels, Line, Name, navHeight, Note, Photo, Rail, Range, Role, Section, Statuses, Step, Tabs, Tag, Tagline, Track, Visit, Visual, Wide, WideSteps,
+  Arrow, Badge, Block, Chapters, Chip, Comparison, ComparisonHead, Context, Fact, Fill, Index, Levels, Line, Name, navHeight, Note, ProductFrame, Rail, Role, RoomCaption, RoomChoice, RoomChoices, RoomFrame, RoomShowcase, SceneArt, SceneHead, SceneMetric, SceneStage, SceneVisual, Section, Statuses, Step, Story, Tabs, Tagline, Track, Visit, Visual, Wide, WideSteps,
 } from './CaseStudy.styles'
 import type { CaseStudyProps } from './CaseStudy.types'
 
@@ -45,7 +47,11 @@ function DigitalAiVisual({ accent }: { accent: string }) {
 
 function CoachCubVisual({ accent }: { accent: string }) {
   return (
-    <Visual $accent={accent} aria-hidden="true">
+    <Visual $accent={accent}>
+      <ProductFrame>
+        <img src={coachCubPoster} alt="CoachCub player creation preview with a basketball mascot" loading="lazy" />
+        <figcaption>CoachCub product preview · player identity</figcaption>
+      </ProductFrame>
       <small>Illustrative · season progress</small>
       <Levels>
         <span>Rookie</span>
@@ -82,7 +88,11 @@ function PoliticalMultiverseVisual({ accent }: { accent: string }) {
     { label: 'Possible consequences', status: 'Illustrative' },
   ]
   return (
-    <Visual $accent={accent} aria-hidden="true">
+    <Visual $accent={accent}>
+      <ProductFrame>
+        <img src={politicalHero} alt="Illustration of two contrasting possible city futures seen by three fictional people" loading="lazy" />
+        <figcaption>Original fictional scene · illustrative, not evidence</figcaption>
+      </ProductFrame>
       <small>Illustrative · a civic learning journey</small>
       {stages.map((stage, i) => (
         <Line
@@ -136,50 +146,44 @@ function FrankBeamVisual({ accent }: { accent: string }) {
 }
 
 function RoomVisual({ accent }: { accent: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-60px' })
-  const reduceMotion = useReducedMotion()
-  const [pos, setPos] = useState(50)
-  const intro = useRef<{ stop: () => void } | null>(null)
-
-  useEffect(() => {
-    if (!inView || reduceMotion) return
-    intro.current = animate(8, 50, { duration: 1.6, ease, onUpdate: setPos })
-    return () => intro.current?.stop()
-  }, [inView, reduceMotion])
-
-  const onChange = (e: ChangeEvent<HTMLInputElement>) => {
-    intro.current?.stop()
-    setPos(Number(e.target.value))
+  const [selected, setSelected] = useState<'after' | 'before'>('after')
+  const views = {
+    after: {
+      src: roomAfter,
+      title: 'After',
+      alt: 'Renovated living room with herringbone flooring, blue corner sofa and large black-framed window',
+    },
+    before: {
+      src: roomBefore,
+      title: 'Before',
+      alt: 'Living room before renovation, with a wood stove, dark leather corner sofa and wooden furniture',
+    },
   }
+  const active = views[selected]
 
   return (
-    <Visual $accent={accent}>
-      <small>House, Hilversum · 2025 · drag to compare</small>
-      <Compare ref={ref}>
-        <Photo
-          src={roomBefore}
-          alt="Living room before the renovation, with a dark leather corner sofa and a brick wall with a wood stove"
-          loading="lazy"
-        />
-        <After animate={{ clipPath: `inset(0 0% 0 ${pos}%)` }} transition={{ duration: 0 }}>
-          <Photo
-            src={roomAfter}
-            alt="The same living room after the renovation, with a herringbone floor, a blue corner sofa and a large window"
-            loading="lazy"
-          />
-        </After>
-        <Tag>Before</Tag>
-        <Tag $right>After</Tag>
-        <Range type="range" min={0} max={100} value={pos} onChange={onChange} aria-label="Compare before and after" />
-        <Handle animate={{ left: `${pos}%` }} transition={{ duration: 0 }} aria-hidden="true" />
-      </Compare>
-      <Tabs aria-hidden="true">
-        <span>Dashboard</span>
-        <span>Gallery</span>
-        <span>Projects</span>
-      </Tabs>
-    </Visual>
+    <RoomShowcase>
+      <RoomFrame>
+        <img src={active.src} alt={active.alt} loading="lazy" />
+        <RoomCaption>{active.title} · Original photograph</RoomCaption>
+      </RoomFrame>
+      <RoomChoices role="group" aria-label="Compare original before and after photographs">
+        <p>One room. Two moments.</p>
+        <small>Actual renovation, 2025. Photographs taken from different viewpoints.</small>
+        {(['before', 'after'] as const).map((view) => (
+          <RoomChoice
+            key={view}
+            type="button"
+            $accent={accent}
+            aria-pressed={selected === view}
+            onClick={() => setSelected(view)}
+          >
+            <img src={views[view].src} alt="" loading="lazy" />
+            <span>{views[view].title}</span>
+          </RoomChoice>
+        ))}
+      </RoomChoices>
+    </RoomShowcase>
   )
 }
 
@@ -252,7 +256,7 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
   const nameRef = useRef<HTMLHeadingElement>(null)
   const showContext = usePassed(nameRef, navHeight)
   return (
-    <Section id={study.index === '01' ? 'work' : study.id} data-chapter={chapter} $accent={accent}>
+    <Section id={study.index === '01' ? 'work' : study.id} data-chapter={chapter} data-case={study.id} $accent={accent}>
       <Rail aria-hidden="true">
         <Context
           $accent={accent}
@@ -263,60 +267,54 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
           <strong>{study.index} — {study.name}</strong> <span>· {study.role}</span>
         </Context>
       </Rail>
-      <Grid>
-        <div>
-          <Reveal>
-            <Index $accent={accent}>{chapter ? (chapter === 1 ? '04 — Case study · Chapter 01' : `Chapter 0${chapter} · ${study.status === 'archived' ? 'Archived experiment' : 'Concept'}`) : `${study.index} — Case study`}</Index>
-            <Name as={chapter && chapter > 1 ? 'h3' : 'h2'} id={chapter === 1 ? 'home-remodeling-title' : undefined} ref={nameRef}>{chapter === 1 ? 'FrankBeam — Home Remodeling Ecosystem' : chapter === 3 ? 'FrankBeam: contractor workflow' : study.name}</Name>
-            <Role>{chapter === 1 ? 'Room Transformations · Visual outcome · Archived umbrella vision' : study.role}</Role>
-            {study.note && <Note>{study.note}</Note>}
+      <SceneStage data-scene={study.id}>
+        <SceneHead>
+          <Index $accent={accent}>{chapter ? (chapter === 1 ? '04 — Case study · Chapter 01' : `Chapter 0${chapter} · ${study.status === 'archived' ? 'Archived experiment' : 'Concept'}`) : `${study.index} — Case study`}</Index>
+          <Name as={chapter && chapter > 1 ? 'h3' : 'h2'} id={chapter === 1 ? 'home-remodeling-title' : undefined} ref={nameRef}>{chapter === 1 ? 'FrankBeam — Home Remodeling Ecosystem' : chapter === 3 ? 'FrankBeam: contractor workflow' : study.name}</Name>
+          <Tagline>{chapter === 1 ? 'One remodeling journey: visual outcome, planning, delivery and payment.' : study.tagline}</Tagline>
+          <Role>{chapter === 1 ? 'Room Transformations · Visual outcome · Archived umbrella vision' : study.role}</Role>
+          {study.note && <Note>{study.note}</Note>}
             {chapter === 1 && <Chapters aria-label="Home remodeling chapters"><a href="#roomtransformations">01 Room Transformations</a><a href="#remodo">02 ReMoDo</a><a href="#frankbeam">03 FrankBeam</a></Chapters>}
-            <Tagline>{chapter === 1 ? 'One remodeling journey: visual outcome, planning, delivery and payment.' : study.tagline}</Tagline>
-            {study.url && (
-              <Visit
-                $accent={accent}
-                href={study.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.97 }}
-              >
-                {study.linkLabel ?? `Visit ${study.url.replace('https://', '')}`} ↗
-              </Visit>
-            )}
-          </Reveal>
-        </div>
-        <div>
-          <Reveal>
-            <Block>
-              <h3>The problem</h3>
-              <p>{study.problem}</p>
-            </Block>
-            <br />
-            <Block>
-              <h3>Why I built it</h3>
-              <p>{study.why}</p>
-            </Block>
-          </Reveal>
-          <br />
-          <Reveal>
+        </SceneHead>
+        {study.id === 'coachcub' ? (
+          <SceneArt>
+            <img src={coachCubMontage} alt="CoachCub basketball mascots celebrating as a team" loading="lazy" data-depth />
+          </SceneArt>
+        ) : study.id === 'politicalmultiverse' ? (
+          <SceneArt>
+            <img src={politicalHero} alt="Fictional contrasting city futures seen by three people" loading="lazy" data-depth />
+            <figcaption>Original fictional scene · illustrative, not evidence</figcaption>
+          </SceneArt>
+        ) : (
+          <SceneVisual>
             <VisualComponent accent={accent} />
-          </Reveal>
-        </div>
-      </Grid>
+          </SceneVisual>
+        )}
+        <SceneMetric>
+          <Fact $accent={accent}><strong>{study.scale.value}</strong><span>{study.scale.label}</span></Fact>
+          {study.url && (
+            <Visit $accent={accent} href={study.url} target="_blank" rel="noopener noreferrer">
+              {study.linkLabel ?? `Visit ${study.url.replace('https://', '')}`} ↗
+            </Visit>
+          )}
+        </SceneMetric>
+      </SceneStage>
       <Wide>
+        <Story>
+          <Block><h3>The problem</h3><p>{study.problem}</p></Block>
+          <Block><h3>Why I built it</h3><p>{study.why}</p></Block>
+        </Story>
+        {study.id === 'coachcub' && <CoachCubVisual accent={accent} />}
         <div>
           <Block>
             <h3>{study.stepsHeading ?? 'What I designed'}</h3>
           </Block>
           <WideSteps $columns={4}>
-            {study.steps.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.08}>
-                <Step $accent={accent}>
-                  <strong>{s.title}</strong>
-                  <span>{s.text}</span>
-                </Step>
-              </Reveal>
+            {study.steps.map((s) => (
+              <Step key={s.title} $accent={accent}>
+                <strong>{s.title}</strong>
+                <span>{s.text}</span>
+              </Step>
             ))}
           </WideSteps>
         </div>
@@ -332,13 +330,11 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
               <h3>{study.security.heading}</h3>
             </Block>
             <WideSteps $columns={3}>
-              {study.security.items.map((s, i) => (
-                <Reveal key={s.title} delay={i * 0.08}>
-                  <Step $accent={accent}>
-                    <strong>{s.title}</strong>
-                    <span>{s.text}</span>
-                  </Step>
-                </Reveal>
+              {study.security.items.map((s) => (
+                <Step key={s.title} $accent={accent}>
+                  <strong>{s.title}</strong>
+                  <span>{s.text}</span>
+                </Step>
               ))}
             </WideSteps>
           </div>
@@ -353,9 +349,8 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
               <span>After</span>
             </ComparisonHead>
             <Comparison $accent={accent}>
-              {study.comparison.rows.map((r, i) => (
-                <Reveal key={r.before} delay={i * 0.08}>
-                  <li>
+              {study.comparison.rows.map((r) => (
+                  <li key={r.before}>
                     <div>
                       <small>Before</small>
                       <span>{r.before}</span>
@@ -366,7 +361,6 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
                       <span>{r.after}</span>
                     </div>
                   </li>
-                </Reveal>
               ))}
             </Comparison>
           </div>

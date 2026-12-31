@@ -12,6 +12,7 @@ export interface CaseStudyData {
   why: string
   learning: string
   status?: 'featured' | 'concept' | 'archived'
+  scale: { value: string; label: string }
   stepsHeading?: string
   steps: { title: string; text: string }[]
   security?: { heading: string; items: { title: string; text: string }[] }
@@ -31,9 +32,9 @@ export const profile = {
   title: 'UX Manager',
   linkedin: 'https://www.linkedin.com/in/bojankocijan/',
   email: 'kocijan@gmail.com',
-  headline: ['Design', 'that', 'moves', 'the', 'business.'],
+  headline: ['Design', 'that', 'moves', 'people', 'forward.'],
   intro:
-    'I lead design systems and governance-first AI adoption. I also build products from problems I encounter: how children learn, how people make decisions, and how technology gives us more time for life.',
+    'I lead design systems and governance-first AI adoption. I build products that help people learn, make better decisions and regain time for life.',
   ticker: [
     'Design systems',
     'Governance-first AI adoption',
@@ -67,8 +68,9 @@ export const caseStudies: CaseStudyData[] = [
     note: 'Product details are anonymised under NDA.',
     role: 'UX Manager · Enterprise software',
     status: 'featured',
-    tagline: 'Give designers the speed of AI without losing control of what ships.',
-    accent: '#c6ff4d',
+    tagline: 'More speed. No loss of human control.',
+    accent: '#83edd0',
+    scale: { value: '01', label: 'Shared quality bar for design' },
     problem:
       'AI could accelerate design work, but speed alone did not answer who owns the result, how teams share consistent components, or whether changes meet the quality bar.',
     why: 'I wanted designers to spend less time on repetitive work and more time on understanding problems, while keeping responsibility with the people who make product decisions.',
@@ -110,8 +112,9 @@ export const caseStudies: CaseStudyData[] = [
     role: 'Founder · Product & UX',
     status: 'featured',
     note: 'Public beta · Youth basketball first',
-    tagline: 'Help children grow through sport, one real training at a time.',
-    accent: '#ff7a3d',
+    tagline: 'Help children grow through sport.',
+    accent: '#ff9d55',
+    scale: { value: '03', label: 'Connected roles: coach, child, parent' },
     problem:
       'Volunteer coaches need a simple way to plan age-appropriate training. Parents want to understand progress, and children need encouragement, not more time on a screen. These experiences are often disconnected.',
     why: 'As a youth basketball coach, I wanted to connect the work on the court to the child’s sense of progress. The aim is to make the next training feel meaningful for the whole team.',
@@ -133,8 +136,9 @@ export const caseStudies: CaseStudyData[] = [
     role: 'Independent creator · Product & UX',
     status: 'featured',
     note: 'Multiverse in Politics / Dva puta, jedna odluka · Active development',
-    tagline: 'What if our choices had been different? Learn to question the evidence, not follow a prescribed answer.',
-    accent: '#8faeff',
+    tagline: 'What if we had chosen differently?',
+    accent: '#9fc5ff',
+    scale: { value: '06', label: 'Historical country journeys' },
     problem:
       'Political debates often begin with a fixed conclusion. Historical events, alternative possibilities and predictions are easily confused, leaving little room to question assumptions or understand how decisions shape daily life.',
     why: 'I wanted an experience where people can understand history by making choices, follow their consequences, and then examine the evidence themselves. Civic learning should invite independent judgment, not tell a reader what to believe.',
@@ -156,8 +160,9 @@ export const caseStudies: CaseStudyData[] = [
     role: 'Concept · Product & UX',
     status: 'concept',
     note: 'Exploratory prototype',
-    tagline: 'Make the progress of a renovation visible, from the first decision to the finished room.',
-    accent: '#2dd4bf',
+    tagline: 'Every room has a before and after.',
+    accent: '#d6c4a4',
+    scale: { value: '03', label: 'Explored areas: dashboard, gallery, projects' },
     problem:
       'A renovation is a collection of budgets, decisions, rooms and photos. When those are scattered, it is hard to understand what changed, what remains, and where the money went.',
     why: 'FrankBeam’s original vision was an end-to-end home-remodeling ecosystem. Room Transformations explored one part of that vision: make the before-and-after outcome visible, while retaining the decisions and costs behind it.',
@@ -179,8 +184,9 @@ export const caseStudies: CaseStudyData[] = [
     note: 'Exploratory prototype · ReMoDo is a working name.',
     role: 'Concept · Product & UX',
     status: 'concept',
-    tagline: 'Reduce the administrative friction around renovation projects.',
-    accent: '#38bdf8',
+    tagline: 'Less administration. More time on the job.',
+    accent: '#83c6e8',
+    scale: { value: '01', label: 'Connected project workspace concept' },
     problem:
       'Renovation work involves projects, clients, contractors, budgets, materials and invoices. Switching between these records can hide the next decision and create extra administration.',
     why: 'ReMoDo explored the planning layer of the broader FrankBeam vision: give the homeowner a place to organise decisions, costs and work, and connect that context to the contractors doing it.',
@@ -201,7 +207,8 @@ export const caseStudies: CaseStudyData[] = [
     status: 'archived',
     note: 'No longer in active development',
     tagline: 'Connect the renovation plan to the work and the invoice.',
-    accent: '#6d6cff',
+    accent: '#b7a2fa',
+    scale: { value: '01', label: 'Connected planning-to-payment concept' },
     problem:
       'Renovation contractors have to plan projects, track work and costs, and invoice customers. Those activities often live in separate tools despite being part of the same job.',
     why: 'FrankBeam was intended to be the entire home-remodeling ecosystem: visual outcomes, project planning, costs, contractor work and payments. Room Transformations and ReMoDo explored parts of the vision. I also narrowed one iteration towards mobile invoicing, linking the work a contractor delivers with payment.',

@@ -7,75 +7,138 @@ const pulse = keyframes`
 `
 
 export const Section = styled.section<{ $accent: string }>`
-  position: relative;
-  padding: clamp(64px, 10vw, 140px) clamp(20px, 5vw, 72px);
+  position: relative; isolation: isolate; overflow: clip;
+  padding-bottom: clamp(64px, 9vw, 130px);
   border-top: 1px solid ${colors.line};
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(60% 50% at 80% 0%, ${({ $accent }) => $accent}22, transparent 70%);
-    pointer-events: none;
-  }
+  --case-ink: ${({ $accent }) => $accent};
+  &[data-case="digitalai"] { background: #081817; }
+  &[data-case="coachcub"] { background: #21130f; }
+  &[data-case="politicalmultiverse"] { background: #0a101c; }
+  &[data-case="roomtransformations"] { background: #1c1917; }
+  &[data-case="remodo"] { background: #101b25; }
+  &[data-case="frankbeam"] { background: #15141c; }
 `
 
 export const navHeight = 57
 const gutter = 'clamp(20px, 5vw, 72px)'
 
 export const Rail = styled.div`
-  position: sticky;
-  top: ${navHeight}px;
-  z-index: 30;
-  height: 0;
-  margin: 0 calc(-1 * ${gutter});
-  pointer-events: none;
+  position: sticky; top: ${navHeight}px; z-index: 20;
+  height: 0; pointer-events: none;
+  @media (max-width: 600px) { display: none; }
 `
 
 export const Context = styled(motion.div)<{ $accent: string }>`
-  padding: 10px ${gutter};
-  background: rgba(7, 8, 12, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid ${colors.line};
-  font-family: ${fonts.display};
-  font-size: 0.95rem;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  padding: 10px ${gutter}; background: #090d13e8; backdrop-filter: blur(14px);
+  border-bottom: 1px solid ${colors.line}; font: 600 .95rem ${fonts.display};
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  strong { color: ${({ $accent }) => $accent}; }
+  span { color: ${colors.muted}; }
+`
 
-  strong {
-    color: ${({ $accent }) => $accent};
+export const SceneStage = styled.div`
+  position: relative; isolation: isolate; overflow: clip;
+  display: grid; align-items: center; gap: clamp(26px, 5vw, 56px);
+  padding: clamp(48px, 8vw, 108px) ${gutter};
+  min-height: min(760px, 80svh);
+  grid-template-areas: 'head' 'visual' 'metric';
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: 'head visual' 'metric visual';
+    column-gap: clamp(40px, 7vw, 140px);
   }
 
-  span {
-    color: ${colors.muted};
-    font-weight: 500;
+  &[data-scene="digitalai"] {
+    background: radial-gradient(ellipse at 75% 40%, #16463d, transparent 63%),
+      repeating-linear-gradient(90deg, transparent 0 79px, #48aba312 80px);
+  }
+
+  &[data-scene="coachcub"] {
+    grid-template-areas: 'head' 'art' 'metric';
+    padding-bottom: 0;
+    background: radial-gradient(ellipse at 75% 6%, #613217, #21130f 66%);
+    @media (min-width: 900px) {
+      grid-template-areas: 'head metric' 'art art';
+      grid-template-columns: 2fr 1fr;
+    }
+  }
+
+  &[data-scene="politicalmultiverse"] {
+    min-height: max(660px, 85svh); align-items: end;
+    grid-template-areas: 'head' 'metric';
+    @media (min-width: 900px) {
+      grid-template-areas: 'head metric'; grid-template-columns: 2fr 1fr;
+    }
+  }
+
+  &[data-scene="roomtransformations"] {
+    min-height: 0; grid-template-areas: 'head' 'visual' 'metric';
+    @media (min-width: 900px) { grid-template-areas: 'head metric' 'visual visual'; grid-template-columns: 2fr 1fr; }
+  }
+
+  &[data-scene="remodo"] {
+    background: radial-gradient(ellipse at 75%, #254459, transparent 65%),
+      repeating-linear-gradient(0deg, transparent 0 49px, #8cb8d413 50px);
+  }
+
+  &[data-scene="frankbeam"] { min-height: 0; opacity: .94; padding-block: 48px; }
+`
+
+export const SceneHead = styled.div`
+  grid-area: head; min-width: 0; position: relative; z-index: 2;
+  [data-scene="politicalmultiverse"] & { align-self: end; padding-top: clamp(100px, 25vh, 360px); }
+  @media (min-width: 900px) { [data-scene="politicalmultiverse"] & { padding-top: 0; } }
+`
+
+export const SceneArt = styled.figure`
+  grid-area: art; position: relative; overflow: clip; margin: 0;
+  [data-scene="coachcub"] & {
+    margin-inline: calc(-1 * ${gutter}); height: clamp(240px, 50vw, 690px);
+    &::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #21130fa0, transparent 20%, transparent 85%, #21130f60); }
+  }
+
+  [data-scene="politicalmultiverse"] & {
+    position: absolute; inset: 0; z-index: -1;
+    &::after { content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, #081020f2, #08102099 48%, #08102012 100%),
+        linear-gradient(0deg, #0a101c 0%, #0a101cc0 26%, transparent 65%);
+    }
+  }
+
+  img { position: absolute; inset: -5% 0; width: 100%; height: 110%; object-fit: cover; object-position: center; }
+  figcaption { position: absolute; right: ${gutter}; top: 24px; z-index: 1; background: #080e19e6; border-radius: 6px; padding: 8px 12px; color: #e9f1fb; font-size: .86rem; }
+  @media (max-width: 600px) {
+    [data-scene="coachcub"] & { img { object-fit: contain; inset: 0; height: 100%; } height: 56vw; min-height: 200px; }
+    [data-scene="politicalmultiverse"] & { img { object-position: 54% top; height: 76%; inset: 0; } &::after { background: linear-gradient(0deg, #0a101c 14%, #0a101ce3 44%, #0a101c38 88%), linear-gradient(90deg, #0a101c66, transparent); } }
+    figcaption { font-size: .78rem; right: 12px; top: 12px; max-width: 80%; }
   }
 `
 
-export const Grid = styled.div`
-  position: relative;
-  max-width: 1280px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 56px;
+export const SceneVisual = styled.div`
+  grid-area: visual; min-width: 0; position: relative;
+  [data-scene="roomtransformations"] & { margin-inline: calc(-1 * ${gutter}); }
+`
 
-  @media (min-width: 960px) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: clamp(40px, 6vw, 96px);
-    align-items: start;
-  }
+export const SceneMetric = styled.div`
+  grid-area: metric; position: relative; z-index: 2;
+  [data-scene="coachcub"] & { padding-block: 22px; }
+  [data-scene="politicalmultiverse"] & { align-self: end; }
+  @media (min-width: 900px) { [data-scene="coachcub"] &, [data-scene="politicalmultiverse"] &, [data-scene="roomtransformations"] & { justify-self: end; } }
+`
+
+export const Story = styled.div`
+  display: grid; gap: 30px;
+  padding: 0 0 38px; border-bottom: 1px solid ${colors.line};
+  @media (min-width: 720px) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 60px; }
 `
 
 export const Wide = styled.div`
-  position: relative;
-  max-width: 1280px;
-  margin: clamp(56px, 8vw, 96px) auto 0;
-  display: grid;
-  gap: clamp(48px, 6vw, 72px);
+  position: relative; max-width: 1440px;
+  margin: clamp(36px, 7vw, 90px) auto 0;
+  padding-inline: ${gutter}; display: grid; gap: clamp(36px, 6vw, 80px);
+
+  [data-case="coachcub"] & > div:nth-child(2) { max-width: 900px; margin-inline: auto; }
 `
 
 export const Index = styled.p<{ $accent: string }>`
@@ -83,17 +146,21 @@ export const Index = styled.p<{ $accent: string }>`
   color: ${({ $accent }) => $accent};
   font-weight: 600;
   margin-bottom: 16px;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 `
 
 export const Name = styled.h2`
   font-family: ${fonts.display};
-  font-size: clamp(2.6rem, 8vw, 6.5rem);
+  font-size: clamp(3.1rem, 9.5vw, 9rem);
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.085em;
+  text-shadow: .018em .027em 0 #465264, .035em .047em 0 #202b3c, .055em .07em .05em #000a;
   overflow-wrap: break-word;
 
   @media (min-width: 960px) {
-    font-size: clamp(2.4rem, 4.4vw, 6.5rem);
+    font-size: clamp(4rem, 7.6vw, 9rem);
   }
 `
 
@@ -104,8 +171,11 @@ export const Role = styled.p`
 
 export const Tagline = styled.p`
   margin-top: 24px;
-  font-size: 1.3rem;
-  max-width: 28ch;
+  font-family: ${fonts.display};
+  font-size: clamp(1.45rem, 2.8vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.35;
+  max-width: 25ch;
 `
 
 export const Visit = styled(motion.a)<{ $accent: string }>`
@@ -116,8 +186,9 @@ export const Visit = styled(motion.a)<{ $accent: string }>`
   padding: 14px 26px;
   border-radius: 999px;
   border: 1px solid ${({ $accent }) => $accent};
-  color: ${({ $accent }) => $accent};
-  font-weight: 600;
+  background: ${({ $accent }) => $accent};
+  color: #090d13;
+  font-weight: 700;
   text-decoration: none;
 `
 
@@ -127,11 +198,12 @@ export const Block = styled.div`
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: ${colors.muted};
-    margin-bottom: 16px;
+    margin-bottom: 10px;
   }
 
   p {
-    font-size: 1.15rem;
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+    max-width: 65ch;
     color: ${colors.text};
   }
 `
@@ -146,7 +218,7 @@ export const Steps = styled.ol`
 `
 
 export const WideSteps = styled(Steps)<{ $columns: number }>`
-  > div > li {
+  > li {
     height: 100%;
     align-content: start;
   }
@@ -163,24 +235,20 @@ export const WideSteps = styled(Steps)<{ $columns: number }>`
 export const Step = styled.li<{ $accent: string }>`
   counter-increment: step;
   display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: 4px 14px;
+  grid-template-columns: 1fr;
+  gap: 10px;
   padding: clamp(16px, 4vw, 20px);
-  border: 1px solid ${colors.line};
-  border-radius: 18px;
-  background: ${colors.surface};
+  border-top: 1px solid ${colors.line};
+  border-radius: 0;
+  background: transparent;
 
   &::before {
-    content: counter(step);
-    grid-row: span 2;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: ${({ $accent }) => $accent}22;
+    content: counter(step, decimal-leading-zero);
     color: ${({ $accent }) => $accent};
     font-family: ${fonts.display};
+    font-size: clamp(3.2rem, 6vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.08em;
     font-weight: 700;
   }
 
@@ -305,7 +373,8 @@ export const Visual = styled.div<{ $accent: string }>`
   padding: clamp(18px, 5vw, 28px);
   border: 1px solid ${({ $accent }) => $accent}55;
   border-radius: 24px;
-  background: linear-gradient(160deg, ${colors.surface}, ${colors.bg});
+  background: #121b26db;
+  box-shadow: 0 24px 70px #0005;
   display: grid;
   gap: 18px;
 
@@ -320,7 +389,9 @@ export const Visual = styled.div<{ $accent: string }>`
 export const Levels = styled.div`
   display: flex;
   justify-content: space-between;
-  font-size: 0.85rem;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.9rem;
   color: ${colors.muted};
 `
 
@@ -329,7 +400,7 @@ export const Track = styled.div`
   min-width: 80px;
   height: 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: #39495b;
   overflow: hidden;
 `
 
@@ -358,7 +429,7 @@ export const Line = styled(motion.div)`
   gap: 12px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.05);
+  background: #202c38;
   font-size: 0.95rem;
 `
 
@@ -385,8 +456,8 @@ export const Statuses = styled.div`
 
   span:nth-child(2) {
     animation: ${pulse} 2s ease-in-out infinite;
-    border-color: #ff5d6c;
-    color: #ff5d6c;
+    border-color: #ff919b;
+    color: #ff919b;
   }
 
   span:nth-child(3) {
@@ -395,82 +466,39 @@ export const Statuses = styled.div`
   }
 `
 
-export const Compare = styled.div`
-  position: relative;
-  aspect-ratio: 16 / 10;
-  border-radius: 16px;
-  overflow: hidden;
-  touch-action: pan-y;
+export const RoomShowcase = styled.div`
+  display: grid;
+  min-width: 0;
+  background: #171412;
+  @media (min-width: 900px) { grid-template-columns: minmax(0, 3.2fr) minmax(220px, 1fr); align-items: stretch; }
 `
 
-export const Photo = styled.img`
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  user-select: none;
-  pointer-events: none;
+export const RoomFrame = styled.figure`
+  position: relative; margin: 0; min-width: 0; aspect-ratio: 16 / 9;
+  background: #100e0d;
+  img { display: block; width: 100%; height: 100%; object-fit: contain; }
 `
 
-export const After = styled(motion.div)`
-  position: absolute;
-  inset: 0;
+export const RoomCaption = styled.figcaption`
+  position: absolute; bottom: 18px; left: 18px;
+  padding: 8px 14px; border-radius: 6px; background: #0c0b09ec; color: #fff;
+  font-size: .9rem; font-weight: 600;
 `
 
-export const Handle = styled(motion.div)`
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  margin-left: -1.5px;
-  background: #fff;
-  box-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
-  pointer-events: none;
-
-  &::after {
-    content: '↔';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    margin: -20px 0 0 -20px;
-    border-radius: 50%;
-    background: #fff;
-    color: #07080c;
-    font-weight: 700;
-  }
+export const RoomChoices = styled.div`
+  padding: clamp(20px, 3vw, 40px); display: grid; align-content: center; gap: 14px;
+  p { color: #f7f0e5; font: 600 clamp(1.4rem, 3vw, 2.4rem)/1.1 ${fonts.display}; letter-spacing: -.04em; }
+  small { color: #d6c7bb; font-size: .9rem; }
+  @media (max-width: 899px) { grid-template-columns: repeat(2, minmax(0, 1fr)); p, small { grid-column: 1 / -1; } }
 `
 
-export const Range = styled.input`
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: ew-resize;
-
-  &:focus-visible + ${Handle} {
-    outline: 2px solid ${colors.accent};
-    outline-offset: 4px;
-  }
-`
-
-export const Tag = styled.span<{ $right?: boolean }>`
-  position: absolute;
-  bottom: 12px;
-  ${({ $right }) => ($right ? 'right: 12px;' : 'left: 12px;')}
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(7, 8, 12, 0.7);
-  font-size: 0.8rem;
-  font-weight: 600;
-  pointer-events: none;
+export const RoomChoice = styled.button<{ $accent: string }>`
+  display: grid; gap: 8px; min-width: 0; border: 2px solid #6b5b4b; border-radius: 8px;
+  padding: 5px; background: #241e19; color: #fff; cursor: pointer; font: inherit;
+  text-align: left;
+  img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #130f0d; border-radius: 4px; }
+  span { padding: 2px 6px 6px; font-size: .95rem; font-weight: 600; }
+  &[aria-pressed="true"] { border-color: ${({ $accent }) => $accent}; background: #48392a; }
 `
 
 export const Tabs = styled.div`
@@ -497,6 +525,42 @@ export const Note = styled.p`
   color: ${colors.muted};
   font-size: 0.9rem;
   font-style: italic;
+`
+
+export const Fact = styled.div<{ $accent: string }>`
+  display: grid;
+  gap: 6px;
+  margin-top: 0;
+
+  strong {
+    color: ${({ $accent }) => $accent};
+    font-family: ${fonts.display};
+    font-size: clamp(6.5rem, 16vw, 15rem);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.085em;
+  }
+
+  span { font-size: 1rem; color: ${colors.muted}; max-width: 28ch; }
+`
+
+export const ProductFrame = styled.figure`
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+  }
+
+  figcaption {
+    font-size: 0.9rem;
+    color: ${colors.muted};
+  }
 `
 
 export const Chapters = styled.nav`
