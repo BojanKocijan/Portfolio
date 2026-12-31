@@ -1,5 +1,5 @@
 import styled from 'styled-components'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { colors, fonts } from '../../theme'
 
 export const Section = styled.section`
@@ -75,7 +75,7 @@ export const Pillar = styled.li`
   }
 `
 
-export const Photo = styled(motion.figure)`
+export const Photo = styled(m.figure)`
   margin: 0 0 16px;
   overflow: hidden;
   border-radius: 28px;

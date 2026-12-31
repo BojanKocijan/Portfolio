@@ -1,5 +1,5 @@
 import styled from 'styled-components'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { colors, fonts } from '../../theme'
 
 export const Section = styled.section`
@@ -49,7 +49,7 @@ export const Text = styled.p`
   max-width: 56ch;
 `
 
-export const Link = styled(motion.a)`
+export const Link = styled(m.a)`
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -77,7 +77,7 @@ export const Actions = styled.div`
   margin-top: 28px;
 `
 
-export const CoffeeLink = styled(motion.a)`
+export const CoffeeLink = styled(m.a)`
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -123,7 +123,7 @@ export const Laws = styled.ol`
   counter-reset: law;
 `
 
-export const Law = styled(motion.li)`
+export const Law = styled(m.li)`
   counter-increment: law;
   display: flex;
   align-items: center;

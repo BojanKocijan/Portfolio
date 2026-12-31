@@ -1,4 +1,4 @@
-import { MotionConfig } from 'framer-motion'
+import { MotionRoot } from './MotionRoot'
 import { caseStudies } from './content'
 import { GlobalStyles } from './GlobalStyles'
 import { About } from './components/About'
@@ -13,7 +13,7 @@ import { Timeline } from './components/Timeline'
 
 export function App() {
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionRoot>
       <GlobalStyles />
       <ScrollProgress />
       <Nav />
@@ -29,6 +29,6 @@ export function App() {
         <Recognition />
         <Contact />
       </main>
-    </MotionConfig>
+    </MotionRoot>
   )
 }

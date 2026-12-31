@@ -1,5 +1,5 @@
 import styled from 'styled-components'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { colors, fonts } from '../../theme'
 
 export const Section = styled.section`
@@ -44,7 +44,7 @@ export const Rail = styled.div`
   background: ${colors.line};
 `
 
-export const RailFill = styled(motion.div)`
+export const RailFill = styled(m.div)`
   height: 100%;
   background: linear-gradient(${colors.accent}, ${colors.frankbeam});
   transform-origin: 50% 0;
