@@ -9,9 +9,10 @@ const scroll = keyframes`
 export const Section = styled.section`
   position: relative;
   min-height: calc(100svh - 64px);
+  background: #090d13;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: clip;
   padding: 0 clamp(20px, 5vw, 72px);
 `
 
@@ -22,7 +23,7 @@ export const Glow = styled(motion.div)`
   width: 600px;
   height: 600px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(198, 255, 77, 0.22), rgba(109, 108, 255, 0.14) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(58, 105, 166, 0.16), rgba(241, 134, 64, 0.08) 45%, transparent 70%);
   filter: blur(40px);
   pointer-events: none;
 
@@ -39,7 +40,10 @@ export const Content = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 40px 0 64px;
+  padding: clamp(50px, 8vw, 92px) 0 64px;
+  max-width: 1280px;
+  width: 100%;
+  margin: auto;
 `
 
 export const Eyebrow = styled(motion.p)`
@@ -65,10 +69,11 @@ export const Eyebrow = styled(motion.p)`
 
 export const Title = styled.h1`
   font-family: ${fonts.display};
-  font-size: clamp(3rem, 11vw, 9.5rem);
+  font-size: clamp(3.4rem, 8vw, 8.5rem);
   font-weight: 700;
   line-height: 0.98;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.066em;
+  max-width: 12ch;
   display: flex;
   flex-wrap: wrap;
   column-gap: 0.25em;
@@ -77,7 +82,7 @@ export const Title = styled.h1`
 export const Mask = styled.span`
   display: inline-block;
   overflow: hidden;
-  padding-bottom: 0.12em;
+  padding: 0 0.08em 0.19em 0;
 `
 
 export const Word = styled(motion.span)<{ $accent: boolean }>`
@@ -85,23 +90,21 @@ export const Word = styled(motion.span)<{ $accent: boolean }>`
   ${({ $accent }) =>
     $accent &&
     css`
-      background: linear-gradient(100deg, ${colors.coachcub}, ${colors.accent} 50%, ${colors.frankbeam});
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      color: ${colors.accent};
     `}
 `
 
 export const Intro = styled(motion.p)`
-  max-width: 620px;
-  margin-top: 36px;
+  max-width: min(620px, 70%);
+  margin-top: 26px;
+  @media (max-width: 680px) { max-width: 100%; }
   font-size: clamp(1.05rem, 2vw, 1.3rem);
   color: ${colors.muted};
 `
 
 export const Cta = styled(motion.a)`
   align-self: flex-start;
-  margin-top: 40px;
+  margin-top: 28px;
   padding: 16px 28px;
   min-height: 52px;
   border-radius: 999px;
@@ -136,4 +139,82 @@ export const Track = styled.div`
     margin-left: 56px;
     color: ${colors.accent};
   }
+`
+
+export const HeroFact = styled.div`
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 32px;
+  color: ${colors.muted};
+
+  strong {
+    color: ${colors.text};
+    font-family: ${fonts.display};
+    font-size: clamp(4rem, 10vw, 7.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.07em;
+  }
+
+  span { max-width: 26ch; font-size: 1.05rem; }
+`
+
+export const ProjectLinks = styled.nav`
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid ${colors.line};
+    background: ${colors.surface};
+    color: ${colors.text};
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  a:hover { border-color: ${colors.accent}; color: ${colors.accent}; }
+`
+
+export const HeroArt = styled.div`
+  position: absolute;
+  overflow: clip;
+  inset: 0 0 0 36%;
+  pointer-events: none;
+  opacity: 0.76;
+
+  img {
+    width: 100%;
+    height: 110%;
+    object-fit: cover;
+    object-position: 70% 38%;
+    filter: grayscale(1) brightness(.77);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #090d13 0%, #090d1388 42%, transparent 75%),
+      linear-gradient(0deg, #090d13 0%, transparent 38%, #090d1340 100%);
+  }
+
+  @media (max-width: 680px) {
+    inset: 0 0 auto;
+    height: min(440px, 64vw);
+    opacity: .43;
+    &::after { background: linear-gradient(0deg, #090d13, #090d1340 80%), linear-gradient(90deg, #090d13aa, transparent); }
+  }
+`
+
+export const Letter = styled.span`
+  display: inline-block;
+  margin-right: -0.033em;
+  text-shadow: 0.02em 0.025em 0 #52617b, 0.038em 0.05em 0 #25324a, 0.057em 0.07em 0.04em #000b;
 `

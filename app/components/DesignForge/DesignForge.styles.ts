@@ -3,22 +3,25 @@ import { motion } from 'framer-motion'
 import { colors, fonts } from '../../theme'
 
 export const Section = styled.section`
-  padding: clamp(64px, 10vw, 140px) clamp(20px, 5vw, 72px);
+  padding: clamp(58px, 10vw, 130px) clamp(20px, 5vw, 72px);
+  background: radial-gradient(ellipse at 85% 12%,#243149 0%, transparent 58%), repeating-linear-gradient(90deg, transparent 0 89px,#40537019 90px), #0c111a;
   border-top: 1px solid ${colors.line};
+  overflow: clip;
 `
 
 export const Panel = styled.div`
   max-width: 1280px;
   margin: 0 auto;
-  padding: clamp(22px, 5vw, 72px);
-  border: 1px solid ${colors.line};
-  border-radius: 32px;
-  background: radial-gradient(70% 90% at 100% 0%, rgba(198, 255, 77, 0.12), transparent 60%), ${colors.surface};
+  padding: 0;
+  border: 0;
+  background: transparent;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 40px;
+  > * { min-width: 0; }
 
   @media (min-width: 900px) {
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: minmax(0,1.2fr) minmax(0,1fr);
     align-items: center;
   }
 `
@@ -33,9 +36,10 @@ export const Label = styled.p`
 
 export const Title = styled.h2`
   font-family: ${fonts.display};
-  font-size: clamp(2rem, 4.6vw, 3.6rem);
+  font-size: clamp(2.9rem, 6vw, 6rem);
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.07em;
+  text-shadow: .022em .03em 0 #465264, .04em .055em 0 #202b3c, .06em .08em .04em #0009;
 `
 
 export const Text = styled.p`
@@ -125,9 +129,9 @@ export const Law = styled(motion.li)`
   align-items: center;
   gap: 14px;
   padding: 14px 18px;
-  border: 1px solid ${colors.line};
-  border-radius: 14px;
-  background: ${colors.bg};
+  border-top: 1px solid ${colors.line};
+  border-radius: 0;
+  background: transparent;
   font-family: ${fonts.display};
 
   &::before {
@@ -141,21 +145,22 @@ export const Stats = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 20px 32px;
-  margin-top: 28px;
+  margin-top: 32px;
 `
 
 export const Stat = styled.div`
   strong {
     display: block;
     font-family: ${fonts.display};
-    font-size: 2.4rem;
-    line-height: 1;
+    font-size: clamp(4.2rem, 9vw, 8rem);
+    line-height: 0.95;
+    letter-spacing: -0.075em;
     color: ${colors.accent};
   }
 
   span {
     color: ${colors.muted};
-    font-size: 0.9rem;
+    font-size: 1rem;
   }
 `
 
