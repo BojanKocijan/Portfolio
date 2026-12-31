@@ -32,9 +32,9 @@ export const profile = {
   title: 'UX Manager',
   linkedin: 'https://www.linkedin.com/in/bojankocijan/',
   email: 'kocijan@gmail.com',
-  headline: ['A', 'walking', 'startup.'],
+  headline: ['Imagination,', 'unlocked.'],
   intro:
-    'AI unlocked my creativity and gave me the freedom to turn ideas into products. Follow how I turn human problems into design decisions and experiences that give people more time for life.',
+    'AI gave me the freedom to turn the ideas in my head into experiences people can actually use.',
   ticker: [
     'Design systems',
     'Governance-first AI adoption',

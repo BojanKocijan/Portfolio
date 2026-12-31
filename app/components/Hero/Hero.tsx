@@ -32,7 +32,7 @@ export function Hero() {
           {profile.headline.map((word, i) => (
             <Mask key={word + i} aria-hidden="true">
               <Word
-                $accent={word === 'walking'}
+                $accent={word === 'unlocked.'}
                 initial={reduceMotion ? false : { y: '110%' }}
                 animate={{ y: 0 }}
                 transition={{ duration: 0.9, delay: 0.15 + i * 0.08, ease }}

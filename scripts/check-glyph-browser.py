@@ -14,7 +14,7 @@ with sync_playwright() as pw:
   page.goto(url,wait_until='networkidle');page.wait_for_timeout(400)
   hero=page.locator('h1')
   text=' '.join(hero.inner_text().split())
-  assert text=='A walking startup.',text
+  assert text=='Imagination, unlocked.',text
   assert hero.evaluate("e=>getComputedStyle(e).fontFamily.includes('Archivo') && getComputedStyle(e).fontWeight==='900'")
   assert hero.evaluate("e=>document.fonts.check('900 48px Archivo')")
   assert hero.evaluate("e=>getComputedStyle(e).textShadow")=='none'
