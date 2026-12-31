@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
-import { projectVisual, projectVisuals } from '../../projectVisuals'
+import { projectVisual, projectVisuals, projectBridge } from '../../projectVisuals'
 import { chapterMotion as T, projectCut } from '../../motionTokens'
 import { useMotionOn } from '../../MotionRoot'
-import { GlyphStack } from '../GlyphStack/GlyphStack'
+import { ProjectLetterMask } from './ProjectLetterMask'
 import './ProjectTransitions.css'
 
 type Way = 1 | -1
@@ -35,9 +35,18 @@ export function ProjectTransitionProvider({children}:{children:ReactNode}) {
   const motion=useMotionOn()
   const [cut,setCut]=useState<Cut>()
   const pending=useRef(false), timer=useRef<number | undefined>(undefined), counter=useRef(0), lastEnd=useRef(-Infinity)
+  const activeCut=useRef<Cut | undefined>(undefined)
   const blocked=useCallback(()=>pending.current||performance.now()-lastEnd.current<T.gestureRest,[])
   const motionRef=useRef(motion); motionRef.current=motion
   const can=useCallback((world:string,from:'overview'|'deck',direction:Way)=>Boolean(destination(world,from,direction)),[])
+  const finish=useCallback((id:number)=>{
+    const current=activeCut.current
+    if(!current||current.id!==id)return
+    window.clearTimeout(timer.current)
+    activeCut.current=undefined
+    land(current.target)
+    setCut(undefined);pending.current=false;lastEnd.current=performance.now()
+  },[])
   const go=useCallback((world:string,from:'overview'|'deck',direction:Way)=>{
     const target=destination(world,from,direction)
     if(!target||!targetElement(target)||blocked()) return false
@@ -46,12 +55,14 @@ export function ProjectTransitionProvider({children}:{children:ReactNode}) {
       land(target); lastEnd.current=performance.now(); return true
     }
     pending.current=true
-    setCut({id:++counter.current,target,direction,chapter})
-    timer.current=window.setTimeout(()=>{
-      land(target); setCut(undefined); pending.current=false; lastEnd.current=performance.now()
-    },projectCut.duration*1000)
+    const next={id:++counter.current,target,direction,chapter}
+    activeCut.current=next
+    setCut(next)
+    // Complete from the actual Motion zoom, so font/layout work cannot cut it
+    // short. Bounded fallback prevents a stuck screen if animation is unavailable.
+    timer.current=window.setTimeout(()=>finish(next.id),(projectCut.duration+1.5)*1000)
     return true
-  },[blocked])
+  },[blocked,finish])
   useEffect(()=>()=>{window.clearTimeout(timer.current)},[])
   useEffect(()=>{
     if(!cut) return
@@ -62,20 +73,21 @@ export function ProjectTransitionProvider({children}:{children:ReactNode}) {
     return ()=>{el?.removeEventListener('wheel',stop);el?.removeEventListener('touchmove',stop)}
   },[cut])
   useEffect(()=>{
-    if(!motion&&cut){window.clearTimeout(timer.current);land(cut.target);setCut(undefined);pending.current=false;lastEnd.current=performance.now()}
-  },[motion,cut])
+    if(!motion&&cut)finish(cut.id)
+  },[motion,cut,finish])
   const value=useMemo(()=>({can,go,blocked}),[can,go,blocked])
   const visual=cut&&projectVisual(cut.target.world)
   return <Context.Provider value={value}>{children}
     <AnimatePresence>{cut&&visual&&<m.div key={cut.id} className="project-cut" data-project-transition={visual.world}
       role="status" aria-live="polite" style={{'--project-ground':visual.ground,'--project-accent':visual.accent} as CSSProperties}
       initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0,transition:{duration:.35}}} transition={{duration:.18}}>
-      <m.img className="project-cut-art" src={visual.art} alt="" initial={{scale:1.26,opacity:0}}
-        animate={{scale:1,opacity:[0,0,1]}} transition={{duration:projectCut.duration,times:[0,.34,1],ease:T.ease}}/>
-      <m.div className="project-cut-copy" initial={{y:cut.direction*90,opacity:0}}
-        animate={{y:[cut.direction*90,0,0,-cut.direction*90],opacity:[0,1,1,0]}}
-        transition={{duration:projectCut.duration,times:[0,.24,.68,1],ease:T.ease}}>
-        <p>{cut.direction>0?'Next project':'Previous project'}</p><h2><GlyphStack text={visual.title}/></h2><p>{visual.tagline}</p>
+      <m.img className="project-cut-art" src={visual.art} alt="" initial={{scale:1.08}}
+        animate={{scale:1}} transition={{duration:projectCut.duration,ease:T.ease}}/>
+      <ProjectLetterMask world={visual.world} title={visual.title} onComplete={()=>finish(cut.id)} />
+      <m.div className="project-cut-copy" initial={{y:cut.direction*36,opacity:0}}
+        animate={{y:[cut.direction*36,0,0,-cut.direction*36,-cut.direction*36],opacity:[0,1,1,0,0]}}
+        transition={{duration:projectCut.duration,times:[0,.12,.34,.56,1],ease:T.ease}}>
+        <p>{cut.direction>0?'Next project':'Previous project'}</p><h2>{visual.title}</h2><p>{cut.direction>0 ? projectBridge(visual.world) ?? visual.tagline : visual.tagline}</p>
       </m.div><span className="project-cut-caption">{visual.caption}</span>
     </m.div>}</AnimatePresence>
   </Context.Provider>

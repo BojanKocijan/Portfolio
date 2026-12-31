@@ -37,7 +37,8 @@ export const Label = styled.p`
 `
 
 export const Title = styled.h2`
-  font-family: ${fonts.display};
+  font-family: ${fonts.headline};
+  font-weight: 900;
   font-size: clamp(2.9rem, 6vw, 6rem);
   line-height: 1.08;
   letter-spacing: -0.07em;
@@ -101,7 +102,8 @@ export const Support = styled.div`
 `
 
 export const SupportTitle = styled.h3`
-  font-family: ${fonts.display};
+  font-family: ${fonts.headline};
+  font-weight: 900;
   font-size: clamp(1.4rem, 2.4vw, 2rem);
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -152,7 +154,8 @@ export const Stats = styled.div`
 export const Stat = styled.div`
   strong {
     display: block;
-    font-family: ${fonts.display};
+    font-family: ${fonts.headline};
+    font-weight: 900;
     font-size: clamp(2.4rem, 7vw, 6rem);
     line-height: 0.95;
     letter-spacing: -0.075em;

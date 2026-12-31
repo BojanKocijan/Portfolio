@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { applyRightEdgeOcclusion } from './edgeOcclusion'
 import './GlyphStack.css'
 
 type Mark = { value: string; x: number }
@@ -6,8 +7,8 @@ type Shape = { width: number; height: number; baseline: number; family: string; 
 
 /**
  * Political Multiverse's BigLetters layers effects inside SVG glyph clipPaths.
- * Here native text remains the accessible/layout source, and a translated
- * preceding glyph is clipped strictly to the next glyph's own shape.
+ * Here native text remains the accessible/layout source. The NEXT glyph casts
+ * left onto only the PREVIOUS glyph's right-facing, inward-feathered edge.
  * Canvas alpha masks follow that pattern for arbitrary native font glyphs without duplicating text in the DOM. Nothing casts a shadow outside letters.
  */
 function measureWord(word: HTMLElement): Shape | null {
@@ -39,11 +40,13 @@ function measureWord(word: HTMLElement): Shape | null {
     family: css.fontFamily, size, weight: css.fontWeight, style: css.fontStyle, marks }
 }
 
-const OCCLUSION = { reach: 0.145, drop: 0.025, soft: 0.024, core: 0.09, opacity: 0.52, coreOpacity: 0.24 }
+// Slightly deeper than the reference, but only a very narrow soft contact
+// shadow. No second solid glyph, core silhouette or background text-shadow.
+const OCCLUSION = { reach: .06, drop: .008, blur: .032, feather: .034, opacity: .31 }
 
 function Cast({ shape }: { shape: Shape }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const pad = Math.ceil(shape.size * 0.15)
+  const pad = Math.ceil(shape.size * .12)
   const width = shape.width + pad * 2, height = shape.height + pad * 2
   useLayoutEffect(() => {
     const canvas = ref.current
@@ -51,33 +54,42 @@ function Cast({ shape }: { shape: Shape }) {
     const ratio = Math.min(1.5, window.devicePixelRatio || 1)
     canvas.width = Math.ceil(width * ratio)
     canvas.height = Math.ceil(height * ratio)
-    const result = canvas.getContext('2d')
+    const result = canvas.getContext('2d', { willReadFrequently: true })
     const scratch = document.createElement('canvas')
     scratch.width = canvas.width; scratch.height = canvas.height
-    const layer = scratch.getContext('2d')
+    const layer = scratch.getContext('2d', { willReadFrequently: true })
     if (!result || !layer) return
     const font = `${shape.style} ${shape.weight} ${shape.size}px ${shape.family}`
     layer.scale(ratio, ratio)
     layer.font = font; layer.textBaseline = 'alphabetic'
+    const baseline = pad + shape.baseline
     for (let i = 0; i < shape.marks.length - 1; i++) {
-      const previous = shape.marks[i], receiving = shape.marks[i + 1]
-      layer.globalCompositeOperation = 'source-over'
+      const receiving = shape.marks[i], caster = shape.marks[i + 1]
+      // Limit readback to this one receiving glyph's rectangle (not the whole word).
+      const metric = layer.measureText(receiving.value)
+      const left = Math.max(0, Math.floor((pad + receiving.x - metric.actualBoundingBoxLeft) * ratio) - 2)
+      const right = Math.min(canvas.width, Math.ceil((pad + receiving.x + metric.actualBoundingBoxRight) * ratio) + 2)
+      const top = Math.max(0, Math.floor((baseline - metric.actualBoundingBoxAscent) * ratio) - 2)
+      const bottom = Math.min(canvas.height, Math.ceil((baseline + metric.actualBoundingBoxDescent) * ratio) + 2)
+      const w = right-left, h = bottom-top
+      if (w <= 0 || h <= 0) continue
       layer.clearRect(0, 0, width, height)
-      // The preceding glyph's own silhouette, displaced by the light's direction.
-      layer.fillStyle = `rgba(8,16,26,${OCCLUSION.opacity})`
-      layer.shadowColor = layer.fillStyle
-      layer.shadowBlur = shape.size * OCCLUSION.soft * ratio
-      layer.fillText(previous.value, pad + previous.x + shape.size * OCCLUSION.reach,
-        pad + shape.baseline + shape.size * OCCLUSION.drop)
-      layer.shadowBlur = 0; layer.shadowColor = 'transparent'
-      layer.fillStyle = `rgba(8,16,26,${OCCLUSION.coreOpacity})`
-      layer.fillText(previous.value, pad + previous.x + shape.size * OCCLUSION.core, pad + shape.baseline)
-      // Equivalent to Multiverse's glyph clipPath: discard every shadow pixel outside
-      // the actual receiving glyph, including the spaces and background.
-      layer.globalCompositeOperation = 'destination-in'
       layer.fillStyle = '#fff'
-      layer.fillText(receiving.value, pad + receiving.x, pad + shape.baseline)
-      result.drawImage(scratch, 0, 0)
+      layer.shadowBlur = 0; layer.shadowColor = 'transparent'
+      layer.fillText(receiving.value, pad + receiving.x, baseline)
+      const receiver = layer.getImageData(left,top,w,h)
+      layer.clearRect(0,0,width,height)
+      // Right-hand glyph displaced a little to the LEFT. Blur measures only
+      // its proximity to the receiving edge; its whole silhouette is never painted.
+      layer.shadowColor = 'rgba(255,255,255,.8)'
+      layer.shadowBlur = shape.size * OCCLUSION.blur * ratio
+      layer.fillText(caster.value, pad + caster.x - shape.size * OCCLUSION.reach,
+        baseline + shape.size * OCCLUSION.drop)
+      const potential = layer.getImageData(left,top,w,h)
+      const output = result.getImageData(left,top,w,h)
+      applyRightEdgeOcclusion(receiver.data,potential.data,output.data,w,h,
+        shape.size * OCCLUSION.feather * ratio,OCCLUSION.opacity)
+      result.putImageData(output,left,top)
     }
   }, [shape, pad, width, height])
   return <canvas ref={ref} className="glyph-stack-shadow" aria-hidden="true"

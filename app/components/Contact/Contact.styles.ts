@@ -9,7 +9,8 @@ export const Section = styled.section`
 `
 
 export const Heading = styled.h2`
-  font-family: ${fonts.display};
+  font-family: ${fonts.headline};
+  font-weight: 900;
   font-size: clamp(2.6rem, 9vw, 7.5rem);
   line-height: 1;
   letter-spacing: -0.04em;

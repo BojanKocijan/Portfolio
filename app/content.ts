@@ -32,9 +32,9 @@ export const profile = {
   title: 'UX Manager',
   linkedin: 'https://www.linkedin.com/in/bojankocijan/',
   email: 'kocijan@gmail.com',
-  headline: ['Design', 'that', 'moves', 'people', 'forward.'],
+  headline: ['Imagination,', 'unlocked.'],
   intro:
-    'I lead design systems and governance-first AI adoption. I build products that help people learn, make better decisions and regain time for life.',
+    'AI gave me the freedom to turn the ideas in my head into experiences people can actually use.',
   ticker: [
     'Design systems',
     'Governance-first AI adoption',

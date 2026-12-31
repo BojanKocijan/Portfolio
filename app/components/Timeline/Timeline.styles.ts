@@ -21,7 +21,8 @@ export const Label = styled.p`
 `
 
 export const Heading = styled.h2`
-  font-family: ${fonts.display};
+  font-family: ${fonts.headline};
+  font-weight: 900;
   font-size: clamp(2rem, 5vw, 4rem);
   letter-spacing: -0.03em;
   line-height: 1.1;
@@ -74,7 +75,8 @@ export const Period = styled.p`
 `
 
 export const Role = styled.h3`
-  font-family: ${fonts.display};
+  font-family: ${fonts.headline};
+  font-weight: 900;
   font-size: clamp(1.3rem, 3vw, 1.9rem);
   margin: 6px 0 2px;
 `
