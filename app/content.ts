@@ -282,7 +282,8 @@ export const recognition = {
     'Design nominations, Suncane skale festival (2006, 2008)',
   ],
   education: ['VISER, Bachelor’s degree in Computer Science'],
-  languages: ['English (professional)', 'Serbian (native)'],
+  languages: ['English (professional)', 'Serbian (native)', 'Dutch (A2 — civic integration exam passed)'],
+  workAuthorization: 'Authorized to work in the Netherlands — no sponsorship required.',
 }
 
 export const designForge = {

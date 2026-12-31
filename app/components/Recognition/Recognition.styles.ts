@@ -30,6 +30,13 @@ export const Card = styled.div`
     margin-bottom: 18px;
   }
 
+  .work-authorization {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid ${colors.line};
+    color: ${colors.text};
+  }
+
   ul {
     margin: 0;
     padding-left: 18px;

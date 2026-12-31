@@ -5,7 +5,7 @@ import { Card, Chips, Grid, Section } from './Recognition.styles'
 const lists = [
   { title: 'Awards', items: recognition.awards },
   { title: 'Education', items: recognition.education },
-  { title: 'Languages', items: recognition.languages },
+  { title: 'Languages', items: recognition.languages, note: recognition.workAuthorization },
 ]
 
 export function Recognition() {
@@ -31,6 +31,7 @@ export function Recognition() {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              {'note' in l && <p className="work-authorization">{l.note}</p>}
             </Card>
           </Reveal>
         ))}
