@@ -15,9 +15,11 @@ export const chapterMotion = {
   wordsPerUnit: 42,
   fitTolerance: 6,
   alignTolerance: 24,
+  entryTolerance: 64,
+  entryFraction: 0.12,
   gestureRest: 220,
   wheelThreshold: 24,
-  touchIntent: 10,
+  touchIntent: 4,
   touchThreshold: 48,
   reducedLock: 250,
 }

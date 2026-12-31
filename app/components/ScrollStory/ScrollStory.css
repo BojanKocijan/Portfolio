@@ -3,11 +3,12 @@
   --deck-height: max(1px, calc(100svh - var(--portfolio-nav-offset)));
   --deck-x: max(clamp(20px, 6vw, 100px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --deck-top: clamp(18px, 4vw, 42px);
-  --deck-bottom: max(clamp(30px, 5vh, 58px), calc(26px + env(safe-area-inset-bottom, 0px)));
+  --deck-bottom: max(clamp(30px, 5vh, 58px), calc(26px + var(--portfolio-safe-bottom)));
   --deck-gap: clamp(12px, 2vh, 24px);
   --copy-gap: clamp(8px, 1.7vh, 14px);
   position: relative; background: var(--world-ground);
 }
+@supports (height: 100dvh) { .story-sequence { --deck-height: max(1px, calc(100dvh - var(--portfolio-nav-offset))); } }
 .story-sequence[data-story-world="digitalai"] { --world-ground: #081817; --world-wash: #15473c; }
 .story-sequence[data-story-world="coachcub"] { --world-ground: #21130f; --world-wash: #733719; }
 .story-sequence[data-story-world="politicalmultiverse"] { --world-ground: #0a101c; --world-wash: #1c3e65; }
@@ -81,7 +82,7 @@
   background: linear-gradient(90deg, var(--world-ground) 0%, #0008 33%, transparent 68%),
     linear-gradient(180deg, #000a, transparent 20%, #0001 35%, var(--world-ground) 80%, var(--world-ground));
 }
-.story-page-caption { position: absolute; z-index: 3; bottom: max(8px, env(safe-area-inset-bottom, 0px)); right: var(--deck-x); color: #ddd; font-size: .66rem; text-align: right; }
+.story-page-caption { position: absolute; z-index: 3; bottom: max(8px, var(--portfolio-safe-bottom)); right: var(--deck-x); color: #ddd; font-size: .66rem; text-align: right; }
 .story-page[data-photo] .story-page-number span { opacity: .48; color: transparent; -webkit-text-stroke: 1px var(--story-accent); text-shadow: none; }
 .story-page-copy {
   position: relative; align-self: end; min-width: 0; z-index: 3;

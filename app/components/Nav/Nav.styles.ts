@@ -4,6 +4,7 @@ import { colors, fonts } from '../../theme'
 export const Header = styled.header`
   position: sticky;
   top: 0;
+  padding-top: var(--portfolio-safe-top);
   z-index: 40;
   background: rgba(9, 13, 19, 0.94);
   backdrop-filter: blur(14px);

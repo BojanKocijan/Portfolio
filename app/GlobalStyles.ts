@@ -4,12 +4,14 @@ import { colors, fonts } from './theme'
 export const GlobalStyles = createGlobalStyle`
   *, *::before, *::after { box-sizing: border-box; }
   html {
-    --portfolio-nav-offset: calc(57px + env(safe-area-inset-top, 0px));
+    --portfolio-safe-top: env(safe-area-inset-top, 0px);
+    --portfolio-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --portfolio-nav-offset: calc(57px + var(--portfolio-safe-top));
     scroll-behavior: smooth; scroll-padding-top: var(--portfolio-nav-offset);
     scroll-snap-type: y proximity;
     -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
   }
-  @media (max-width: 600px) { html { --portfolio-nav-offset: calc(89px + env(safe-area-inset-top, 0px)); } }
+  @media (max-width: 600px) { html { --portfolio-nav-offset: calc(89px + var(--portfolio-safe-top)); } }
   main > section:not([data-case]):not(#home-remodeling), main [data-scene] {
     scroll-snap-align: start;
     scroll-snap-stop: normal;
@@ -24,6 +26,7 @@ export const GlobalStyles = createGlobalStyle`
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    overflow-x: clip; /* Unlike hidden, clip does not create an ancestor scroll container for sticky navigation. */
     font-size: 17px;
   }
   section[id] { scroll-margin-top: 0; }
