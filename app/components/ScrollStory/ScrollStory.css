@@ -72,3 +72,54 @@
   .story-page[data-photo] .story-page-copy { margin-top: 24vh; }
 }
 @media (prefers-reduced-motion: reduce) { .story-page { scroll-snap-align: none; } }
+
+/* Motion follows actual reading progress, including when scrolling backward.
+   The normal layout above is a complete static fallback, including on reduced motion. */
+@supports (animation-timeline: view()) and (view-timeline-name: --story-page) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story-page { view-timeline-name: --story-page; view-timeline-axis: block; }
+
+    @keyframes story-copy-travel {
+      0% { opacity: .76; transform: translate3d(0, 28px, 0); }
+      37%, 63% { opacity: 1; transform: translate3d(0, 0, 0); }
+      100% { opacity: .76; transform: translate3d(0, -22px, 0); }
+    }
+    @keyframes story-number-travel {
+      0% { transform: translate3d(0, 26px, 0) scale(.93); }
+      50% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(0, -20px, 0) scale(1.05); }
+    }
+    @keyframes story-photo-travel {
+      from { transform: translate3d(0, 3%, 0) scale(1.11); }
+      to { transform: translate3d(0, -3%, 0) scale(1.11); }
+    }
+    @keyframes story-product-reveal {
+      0% { opacity: .72; transform: translate3d(0, 12px, 0); }
+      40%, 65% { opacity: 1; transform: translate3d(0, 0, 0); }
+      100% { opacity: .72; transform: translate3d(0, -8px, 0); }
+    }
+
+    .story-page-copy { animation: story-copy-travel 1s linear both; }
+    .story-page-number { animation: story-number-travel 1s linear both; transform-origin: center top; }
+    .story-page-art:not([data-product-art]) img { animation: story-photo-travel 1s linear both; }
+    /* Leave product screenshots and words uncropped, unlike atmospheric photos. */
+    .story-page-art[data-product-art] img { animation: story-product-reveal 1s linear both; }
+    .story-page-copy, .story-page-number,
+    .story-page-art:not([data-product-art]) img, .story-page-art[data-product-art] img {
+      animation-timeline: --story-page;
+      animation-range: entry 0% exit 100%;
+    }
+    .story-page-copy:focus-within { animation: none; opacity: 1; transform: none; }
+    @media (max-width: 650px) {
+      @keyframes story-copy-travel {
+        0% { opacity: .82; transform: translate3d(0, 16px, 0); }
+        37%, 63% { opacity: 1; transform: translate3d(0, 0, 0); }
+        100% { opacity: .82; transform: translate3d(0, -14px, 0); }
+      }
+      @keyframes story-photo-travel {
+        from { transform: translate3d(0, 2%, 0) scale(1.08); }
+        to { transform: translate3d(0, -2%, 0) scale(1.08); }
+      }
+    }
+  }
+}
