@@ -74,6 +74,36 @@ function CoachCubVisual({ accent }: { accent: string }) {
   )
 }
 
+function PoliticalMultiverseVisual({ accent }: { accent: string }) {
+  const stages = [
+    { label: 'A historical milestone', status: 'Documented' },
+    { label: 'A different decision', status: 'Explore' },
+    { label: 'Possible consequences', status: 'Illustrative' },
+  ]
+  return (
+    <Visual $accent={accent} aria-hidden="true">
+      <small>Illustrative · a civic learning journey</small>
+      {stages.map((stage, i) => (
+        <Line
+          key={stage.label}
+          initial={{ opacity: 0, x: 24 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={viewport}
+          transition={{ delay: i * 0.18, duration: 0.6, ease }}
+        >
+          <span>{stage.label}</span>
+          <Chip $accent={accent}>{stage.status}</Chip>
+        </Line>
+      ))}
+      <Tabs>
+        <span>History</span>
+        <span>Future</span>
+        <span>Evidence</span>
+      </Tabs>
+    </Visual>
+  )
+}
+
 function FrankBeamVisual({ accent }: { accent: string }) {
   const lines = [
     { label: 'Labour', rate: 'BTW 21%' },
@@ -82,7 +112,7 @@ function FrankBeamVisual({ accent }: { accent: string }) {
   ]
   return (
     <Visual $accent={accent} aria-hidden="true">
-      <small>Illustrative · invoice</small>
+      <small>Archived concept · invoice</small>
       {lines.map((l, i) => (
         <Line
           key={l.label}
@@ -194,6 +224,7 @@ function RemodoVisual({ accent }: { accent: string }) {
 const visuals = {
   digitalai: DigitalAiVisual,
   coachcub: CoachCubVisual,
+  politicalmultiverse: PoliticalMultiverseVisual,
   frankbeam: FrankBeamVisual,
   roomtransformations: RoomVisual,
   remodo: RemodoVisual,
@@ -234,7 +265,7 @@ export function CaseStudy({ study }: CaseStudyProps) {
       <Grid>
         <div>
           <Reveal>
-            <Index $accent={accent}>{study.index} — Case study</Index>
+            <Index $accent={accent}>{study.index} — {study.status === 'archived' ? 'Archived experiment' : study.status === 'concept' ? 'Concept study' : 'Case study'}</Index>
             <Name ref={nameRef}>{study.name}</Name>
             <Role>{study.role}</Role>
             {study.note && <Note>{study.note}</Note>}
@@ -259,6 +290,11 @@ export function CaseStudy({ study }: CaseStudyProps) {
               <h3>The problem</h3>
               <p>{study.problem}</p>
             </Block>
+            <br />
+            <Block>
+              <h3>Why I built it</h3>
+              <p>{study.why}</p>
+            </Block>
           </Reveal>
           <br />
           <Reveal>
@@ -282,6 +318,12 @@ export function CaseStudy({ study }: CaseStudyProps) {
             ))}
           </WideSteps>
         </div>
+        <Reveal>
+          <Block>
+            <h3>{study.status === 'archived' ? 'Why I moved on' : 'What I learned'}</h3>
+            <p>{study.learning}</p>
+          </Block>
+        </Reveal>
         {study.security && (
           <div>
             <Block>

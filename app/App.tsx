@@ -19,12 +19,15 @@ export function App() {
       <Nav />
       <main>
         <Hero />
-        {caseStudies.map((study) => (
+        {caseStudies.filter((study) => study.status === 'featured').map((study) => (
+          <CaseStudy key={study.id} study={study} />
+        ))}
+        <DesignForge />
+        {caseStudies.filter((study) => study.status !== 'featured').map((study) => (
           <CaseStudy key={study.id} study={study} />
         ))}
         <Timeline />
         <About />
-        <DesignForge />
         <Recognition />
         <Contact />
       </main>

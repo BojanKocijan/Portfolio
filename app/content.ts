@@ -1,5 +1,5 @@
 export interface CaseStudyData {
-  id: 'digitalai' | 'coachcub' | 'frankbeam' | 'roomtransformations' | 'remodo'
+  id: 'digitalai' | 'coachcub' | 'politicalmultiverse' | 'frankbeam' | 'roomtransformations' | 'remodo'
   index: string
   name: string
   url?: string
@@ -9,6 +9,9 @@ export interface CaseStudyData {
   tagline: string
   accent: string
   problem: string
+  why: string
+  learning: string
+  status?: 'featured' | 'concept' | 'archived'
   stepsHeading?: string
   steps: { title: string; text: string }[]
   security?: { heading: string; items: { title: string; text: string }[] }
@@ -30,7 +33,7 @@ export const profile = {
   email: 'kocijan@gmail.com',
   headline: ['Design', 'that', 'moves', 'the', 'business.'],
   intro:
-    'Twenty years in UX. I lead design systems and governance-first AI adoption, and I measure design by what it actually moves.',
+    'I lead design systems and governance-first AI adoption. I also build products from problems I encounter: how children learn, how people make decisions, and how technology gives us more time for life.',
   ticker: [
     'Design systems',
     'Governance-first AI adoption',
@@ -43,11 +46,11 @@ export const profile = {
 }
 
 export const about = {
-  lead: 'A listener, a problem solver, and a designer who owns business outcomes, not just screens.',
+  lead: 'I build things so people can do more with their lives, not spend more time managing technology.',
   body: [
-    'I’ve been doing UX for 20 years, since long before it was a job title everyone wanted. I came up through the “make it pretty” era and chose, deliberately, to become something more.',
-    'Today I work at the front edge of the field: leading governance-first AI adoption, building design systems that scale, and helping teams solve genuinely hard problems through innovation, design thinking, and Agile delivery.',
-    'I know the difference between design that looks good and design that drives the business. I bring clarity to ambiguity, momentum to stalled work, and value where it counts.',
+    'Twenty years in UX taught me that a good interface is only part of the job. I start with the problem people actually have, then work backward from the change that would matter to them.',
+    'My work spans enterprise design systems, youth sport, civic learning and responsible AI. Different audiences, one principle: technology should improve the quality of human decisions, not make them on our behalf.',
+    'I use prototypes to make trade-offs visible, prefer direct evidence to confident assumptions, and stop investing when a direction no longer makes sense. Design is a discipline of choosing what not to build, too.',
   ],
   pillars: [
     { title: 'Design systems', text: 'Standards and components that scale across products and teams.' },
@@ -63,10 +66,13 @@ export const caseStudies: CaseStudyData[] = [
     name: 'Digital.ai',
     note: 'Product details are anonymised under NDA.',
     role: 'UX Manager · Enterprise software',
-    tagline: 'AI in the design system, with the guardrails to trust it.',
+    status: 'featured',
+    tagline: 'Give designers the speed of AI without losing control of what ships.',
     accent: '#c6ff4d',
     problem:
-      'AI was speeding up the team’s work, but there was little control over what was shipped with it and no governance around it.',
+      'AI could accelerate design work, but speed alone did not answer who owns the result, how teams share consistent components, or whether changes meet the quality bar.',
+    why: 'I wanted designers to spend less time on repetitive work and more time on understanding problems, while keeping responsibility with the people who make product decisions.',
+    learning: 'The result was a governed prototype workflow using the design system, review and automated quality checks. The lesson: adoption is not a tool rollout; it is a change in how a team works and takes responsibility.',
     stepsHeading: 'What I led',
     steps: [
       { title: 'AI inside the design system', text: 'My team adopted AI in the design system to automate repetitive work.' },
@@ -100,34 +106,46 @@ export const caseStudies: CaseStudyData[] = [
     index: '02',
     name: 'CoachCub',
     url: 'https://coachcub.app',
+    linkLabel: 'Explore CoachCub',
     role: 'Founder · Product & UX',
-    tagline: 'Youth basketball training, made playful.',
+    status: 'featured',
+    note: 'Public beta · Youth basketball first',
+    tagline: 'Help children grow through sport, one real training at a time.',
     accent: '#ff7a3d',
     problem:
-      'Parents pay for their children’s sports but can’t see how they are progressing, or when the diploma is coming. Every club runs on a different tool, so families juggle several.',
+      'Volunteer coaches need a simple way to plan age-appropriate training. Parents want to understand progress, and children need encouragement, not more time on a screen. These experiences are often disconnected.',
+    why: 'As a youth basketball coach, I wanted to connect the work on the court to the child’s sense of progress. The aim is to make the next training feel meaningful for the whole team.',
+    stepsHeading: 'From training to development',
     steps: [
-      { title: 'One platform across clubs', text: 'A single place for families, whichever club the child plays for.' },
-      { title: 'Progress parents can follow', text: 'Skills and milestones become visible instead of being guessed from the sideline.' },
-      { title: 'A clear road to the diploma', text: 'Parents and kids see what is left to earn, and when it lands.' },
-      { title: 'Playful for children', text: 'Game-like mechanics keep training engaging for young players.' },
+      { title: 'Make preparation easier', text: 'Start with age-appropriate exercises and training templates, then adapt a session to the actual team.' },
+      { title: 'Connect the people around a child', text: 'Coaches plan and record skills; invited parents follow progress; children see milestones through their mascot.' },
+      { title: 'Play through sport, not the phone', text: 'Leo’s story grows with the player. The game-like experience is designed to motivate real practice rather than replace it.' },
+      { title: 'Learn with clubs first', text: 'The beta is a chance to learn alongside youth teams before making assumptions about broader sports or commercial adoption.' },
     ],
+    learning: 'The working beta connects training plans, skill development and parent participation. The lesson is to judge it by the quality of real training and whether coaches return, not downloads or time in the app.',
   },
   {
-    id: 'frankbeam',
+    id: 'politicalmultiverse',
     index: '03',
-    name: 'FrankBeam',
-    url: 'https://frankbeam.com',
-    role: 'Founder · Product & UX',
-    tagline: 'Invoice your clients. Get paid on time.',
-    accent: '#6d6cff',
+    name: 'Political Multiverse',
+    url: 'https://political-multiverse.com/',
+    linkLabel: 'Explore Political Multiverse',
+    role: 'Independent creator · Product & UX',
+    status: 'featured',
+    note: 'Multiverse in Politics / Dva puta, jedna odluka · Active development',
+    tagline: 'What if our choices had been different? Learn to question the evidence, not follow a prescribed answer.',
+    accent: '#8faeff',
     problem:
-      'FrankBeam began as a way to track budgets and organise the money in a remodelling project. Following the real pain, it became invoicing for Dutch renovation contractors who work from their phone.',
+      'Political debates often begin with a fixed conclusion. Historical events, alternative possibilities and predictions are easily confused, leaving little room to question assumptions or understand how decisions shape daily life.',
+    why: 'I wanted an experience where people can understand history by making choices, follow their consequences, and then examine the evidence themselves. Civic learning should invite independent judgment, not tell a reader what to believe.',
+    stepsHeading: 'Turning information into an experience',
     steps: [
-      { title: 'Started as a budget tracker', text: 'It grew out of the Room Transformations idea: tracking budgets and organising the money in a remodelling project.' },
-      { title: 'Correct Dutch BTW', text: 'Invoices use the right rates (21%, 9% or 0%) without the contractor thinking about it.' },
-      { title: 'Phone first', text: 'Create a PDF and email it to the client without opening a laptop.' },
-      { title: 'See who owes you', text: 'Outstanding, overdue and paid invoices at a glance, so follow-ups happen early.' },
+      { title: 'Make history interactive', text: 'Branching scenarios connect historical context with meaningful decisions and consequences for people, rather than a list of dates.' },
+      { title: 'Explore possible futures', text: 'Fictional scenarios invite the reader to weigh trade-offs about institutions, work, technology and the years ahead.' },
+      { title: 'Separate evidence from imagination', text: 'Documented claims link to sources; alternatives and future scenarios are labelled as illustrative, not facts or predictions.' },
+      { title: 'Keep reflection independent', text: 'A civic compass helps readers reflect on their values. The Litmus Paper connects documented actions and commitments to accountability.' },
     ],
+    learning: 'The public web project brings civic stories, reflection and evidence together in Serbian and English. Its goal is informed reasoning, not electoral advice, political profiling or a claim that the stories predict reality.',
   },
   {
     id: 'roomtransformations',
@@ -136,16 +154,21 @@ export const caseStudies: CaseStudyData[] = [
     url: 'https://room-transformations-321fcdf4.base44.app/',
     linkLabel: 'Open the prototype',
     role: 'Concept · Product & UX',
-    tagline: 'Showcase stunning before-and-after transformations of home rooms.',
+    status: 'concept',
+    note: 'Exploratory prototype',
+    tagline: 'Make the progress of a renovation visible, from the first decision to the finished room.',
     accent: '#2dd4bf',
     problem:
-      'A remodelling project spreads across budgets, rooms and photos, with no single place to organise it. This prototype explored tracking the budget and the project in one app, and showing the result as a before-and-after story.',
+      'A renovation is a collection of budgets, decisions, rooms and photos. When those are scattered, it is hard to understand what changed, what remains, and where the money went.',
+    why: 'I wanted to explore how one clear project story could replace scattered records and show the value of the work, both financially and visually.',
+    stepsHeading: 'What I explored',
     steps: [
-      { title: 'One home for the project', text: 'Remodelling projects are organised in a single place instead of scattered notes.' },
-      { title: 'Budget in view', text: 'The idea of tracking the money alongside the work, which later shaped FrankBeam.' },
-      { title: 'Before-and-after gallery', text: 'Each room tells its transformation visually, from the first photo to the finished result.' },
-      { title: 'Three simple areas', text: 'Dashboard, Gallery and Projects keep the structure easy to scan.' },
+      { title: 'One home for the project', text: 'Organise renovation decisions and tasks in one place instead of scattered notes.' },
+      { title: 'Budget in view', text: 'Track costs alongside the work. That idea later shaped the separate FrankBeam invoicing experiment.' },
+      { title: 'Before-and-after gallery', text: 'Let each room tell its transformation visually, from the first photo to the finished result.' },
+      { title: 'Keep navigation simple', text: 'Dashboard, Gallery and Projects give the prototype three clear areas to explore.' },
     ],
+    learning: 'The prototype tested an approach to bringing money, work and the visual result together. It helped identify a more specific workflow to explore, rather than pretending a broad renovation app was already validated.',
   },
   {
     id: 'remodo',
@@ -153,18 +176,43 @@ export const caseStudies: CaseStudyData[] = [
     name: 'ReMoDo',
     url: 'https://remodo.base44.app/',
     linkLabel: 'Open the prototype',
-    note: 'ReMoDo is a working name, not a registered or legal name.',
+    note: 'Exploratory prototype · ReMoDo is a working name.',
     role: 'Concept · Product & UX',
-    tagline: 'Manage projects and client invoicing with clarity and calm.',
+    status: 'concept',
+    tagline: 'Reduce the administrative friction around renovation projects.',
     accent: '#38bdf8',
     problem:
-      'Renovation work is spread across clients, contractors, budgets, invoices and materials. This prototype brings projects, client invoicing and contractor management into one calm workspace.',
+      'Renovation work involves projects, clients, contractors, budgets, materials and invoices. Switching between these records can hide the next decision and create extra administration.',
+    why: 'I explored whether a calm, connected workspace could let someone focus on the actual job instead of managing the work around it.',
+    stepsHeading: 'What I explored',
     steps: [
-      { title: 'Projects in one place', text: 'Create and follow projects with tasks and a dashboard that shows where everything stands.' },
-      { title: 'Clients and invoicing', text: 'Invoices and budgets live next to the client and the project they belong to.' },
-      { title: 'Contractors and workers', text: 'Companies and workers on a job are managed alongside the work itself.' },
-      { title: 'Tools for the job', text: 'Material calculation, a subsidy centre, reports and chat support the day-to-day work.' },
+      { title: 'Projects in one place', text: 'Bring tasks and a clear project dashboard together to make the next action visible.' },
+      { title: 'Clients and invoicing', text: 'Keep invoices and budgets connected to the client and project they belong to.' },
+      { title: 'Contractors and workers', text: 'Organise the people involved in a job alongside the work rather than in a separate directory.' },
+      { title: 'Tools for the job', text: 'Explore material calculations, subsidies, reports and support as relevant contextual tools.' },
     ],
+    learning: 'This prototype tested the breadth of an integrated workflow. It remains a concept: the next question would be which recurring problem is valuable enough for a specific audience to keep using it.',
+  },
+  {
+    id: 'frankbeam',
+    index: '06',
+    name: 'FrankBeam',
+    role: 'Archived experiment · Product & UX',
+    status: 'archived',
+    note: 'No longer in active development',
+    tagline: 'Finish the job. Send the invoice. Get paid.',
+    accent: '#6d6cff',
+    problem:
+      'Dutch renovation contractors often work away from a desk, but invoicing and tracking payment can still become extra administrative work.',
+    why: 'FrankBeam began with a renovation budget tracker. I narrowed the idea to phone-first invoicing and payment tracking for tradespeople, where the immediate job was clearer.',
+    stepsHeading: 'What the experiment taught me',
+    steps: [
+      { title: 'Start with the actual pain', text: 'Move from broad project budgets toward a single recurring workflow: invoicing after a job.' },
+      { title: 'Design for the work context', text: 'Explore creating an invoice from a phone, with PDF generation and relevant Dutch VAT options.' },
+      { title: 'See the state of payment', text: 'Make outstanding, overdue and paid invoices easy to distinguish.' },
+      { title: 'Choose where to invest', text: 'The invoicing market was already crowded. I chose to redirect my limited time towards projects where I saw more opportunity to differentiate.' },
+    ],
+    learning: 'Stopping was a deliberate product decision, not a claim about a failed launch. A real problem can be worth solving without being the right problem for me to pursue. Knowing when to change direction is part of good product design.',
   },
 ]
 
@@ -231,32 +279,29 @@ export const recognition = {
 }
 
 export const designForge = {
-  url: 'https://github.com/BojanKocijan/bk-charterline',
-  numbers: {
-    url: 'https://bojankocijan.github.io/bk-charterline/#numbers',
-    link: 'See all the numbers',
-  },
   coffee: {
     url: 'https://ko-fi.com/bojanforjelena',
-    title: 'If you like BK Charterline, help a fellow husband and buy my wife a coffee',
-    text: 'BK Charterline is free and always will be. If you’re married, you already know how this works: a happy wife means a happy life, and in my house a happy wife means a full cup of coffee. We’ve been happily married for years, mostly thanks to a reliable coffee supply.',
+    title: 'Support independent product craft',
+    text: 'If BK Charterline’s approach resonates with you, you can support the work on Ko-fi.',
     link: 'Support BK Charterline on Ko-fi',
   },
-  label: 'Open source · Rules and skills for Claude Code',
-  title: 'Rules and skills that make AI work like a senior teammate.',
-  text: 'Governance-first AI adoption, made concrete. BK Charterline is my open-source playbook: what I know as a UX manager, full-stack designer and developer, turned into binding rules, skills and agents that govern how Claude Code researches, designs, builds and ships.',
+  label: 'Independent project · Governance for AI collaboration',
+  name: 'BK Charterline',
+  title: 'Delegate the work. Keep the judgment.',
+  text: 'I built BK Charterline because an AI assistant can produce more work without giving people more control. The challenge was not another prompt: it was a shared way to work, with consistent rules across sessions, clear handoffs and a human who decides what ships.',
+  outcome: 'The framework combines reusable laws, product-craft skills and agent roles. Claude Code has hook-based safeguards; Codex can read the same rules through AGENTS.md and share handoffs and reviews. The daytime workflow has been tested. Unattended overnight reliability is not yet verified.',
   stats: [
-    { value: '38', label: 'Laws' },
+    { value: '39', label: 'Laws' },
     { value: '9', label: 'Agents' },
-    { value: '18', label: 'Skills' },
+    { value: '21', label: 'Skills' },
   ],
   rules: [
-    'Announce before acting',
+    'Agree scope before work',
     'Branch and issue before code',
-    'Never push to main',
-    'Never merge for you',
-    'Small, atomic PRs',
-    'Accessibility baked in',
+    'Never push to the default branch',
+    'People review and merge',
+    'Small, reviewable changes',
+    'Accessibility and evidence',
   ],
   skills: [
     'Design critique',
@@ -269,11 +314,11 @@ export const designForge = {
     'Frontend guide',
   ],
   habits: [
-    'Thinks ahead: edge cases before code',
-    'No sloppy code: minimal, no bloat',
-    'Asks permission before acting',
-    'Verifies, never guesses',
-    'Scans for secrets before commits',
-    'You merge, never the AI',
+    'Consider edge cases before building',
+    'Keep changes small and understandable',
+    'Ask before consequential actions',
+    'Verify, never guess',
+    'Check for secrets before committing',
+    'Protect human authority over the outcome',
   ],
 }

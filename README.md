@@ -16,7 +16,7 @@ npm run build    # typecheck + production build into dist/
 
 ## Edit the content
 
-All copy lives in [`app/content.ts`](app/content.ts): profile, about, case studies (CoachCub, FrankBeam), career timeline, awards and contact. Colours and fonts are in [`app/theme.ts`](app/theme.ts).
+All copy lives in [`app/content.ts`](app/content.ts): profile, about, case studies (Digital.ai, CoachCub, Political Multiverse), BK Charterline, concepts and the archived FrankBeam experiment, career timeline, awards and contact. Colours and fonts are in [`app/theme.ts`](app/theme.ts).
 
 ## Structure
 
