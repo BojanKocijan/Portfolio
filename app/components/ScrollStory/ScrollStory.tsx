@@ -1,5 +1,5 @@
-import { useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
-import { m, useScroll, useSpring, useTransform, type MotionStyle } from 'framer-motion'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { AnimatePresence, m, useIsPresent, usePresenceData, type Variants } from 'framer-motion'
 import { chapterMotion as T } from '../../motionTokens'
 import { useMotionOn } from '../../MotionRoot'
 import './ScrollStory.css'
@@ -9,71 +9,333 @@ export interface ScrollChapter {
   headline: string
   text?: string
   art?: { src: string; alt: string; caption: string; position?: string; product?: boolean }
-  details?: ReactNode
+  /** Individually pageable, meaningful items (not a single overflowing list). */
+  detailHeading?: string
+  detailItems?: ReactNode[]
+}
+
+type Unit = { key: string; text?: string; detail?: ReactNode }
+type Slide = { id: string; chapter: number; from: number; to: number }
+type Way = 1 | -1
+
+/** Sentence-sized units preserve the complete original copy and make room for an additional slide. */
+function unitsFor(chapter: ScrollChapter): Unit[] {
+  const sentences = chapter.text?.match(/[^.!?]+[.!?]+["”’]?\s*|[^.!?]+$/g) ?? []
+  // Also allow a long sentence to flow onto a second slide. No text is discarded.
+  const chunks = sentences.flatMap(sentence => {
+    const words = sentence.trim().split(/\s+/)
+    const parts: string[] = []
+    for (let at = 0; at < words.length; at += T.wordsPerUnit) parts.push(words.slice(at, at + T.wordsPerUnit).join(' '))
+    return parts
+  })
+  return [
+    ...chunks.map((text, i) => ({ key: `text-${i}`, text })),
+    ...(chapter.detailItems ?? []).map((detail, i) => ({ key: `detail-${i}`, detail })),
+  ]
+}
+
+function slideFor(chapter: number, from: number, to: number): Slide {
+  return { id: `${chapter}:${from}:${to}`, chapter, from, to }
+}
+function initialSlides(units: Unit[][]) {
+  return units.flatMap((items, chapter) => items.length
+    ? items.map((_, at) => slideFor(chapter, at, at + 1))
+    : [slideFor(chapter, 0, 0)])
+}
+function allSlides(units: Unit[][]) { return units.map((items, chapter) => slideFor(chapter, 0, items.length)) }
+
+const interactive = (target: EventTarget | null) => target instanceof Element &&
+  !!target.closest('a,button,input,textarea,select,[contenteditable="true"]')
+const selectedText = () => Boolean(window.getSelection()?.toString())
+
+function UnitView({ unit }: { unit: Unit }) {
+  return unit.text ? <p className="story-page-summary" data-story-unit={unit.key}>{unit.text}</p>
+    : <div className="story-page-details" data-story-unit={unit.key}>{unit.detail}</div>
 }
 
 type PageProps = {
-  chapter: ScrollChapter; name: string; world: string; index: number; position: number; total: number
+  chapter: ScrollChapter; items: Unit[]; name: string; world: string; slide: Slide
+  position: number; total: number; slideNumber: number; slidesTotal: number
+  direction: Way; motion: boolean; previousNumber?: string; measuring?: boolean
 }
-type LayerMotion = { photo?: MotionStyle; number?: MotionStyle; copy?: MotionStyle }
 
-function ChapterPage({ chapter, name, world, index, position, total, pageRef, layers = {} }: PageProps & {
-  pageRef?: RefObject<HTMLElement | null>; layers?: LayerMotion
-}) {
-  return (
-    <article ref={pageRef} className="story-page" data-story-page={index + 1} data-photo={chapter.art ? 'true' : undefined}
-      aria-labelledby={`${world}-chapter-${index}`}>
-      {chapter.art && (
-        <figure className="story-page-art" data-product-art={chapter.art.product ? "true" : undefined}>
-          <m.img src={chapter.art.src} alt={chapter.art.alt} loading="lazy"
-            style={{ objectPosition: chapter.art.position ?? 'center', ...layers.photo }} />
-          <figcaption>{chapter.art.caption}</figcaption>
-        </figure>
+const sheet: Variants = {
+  enter: { opacity: 1 },
+  center: { opacity: 1 },
+  exit: { opacity: [1, 1, 0], transition: { duration: T.duration, times: [0, T.revealAt, 1], ease: T.ease } },
+}
+const copy: Variants = {
+  enter: (way: Way) => ({ y: way * T.copyY, opacity: 0 }),
+  center: { y: 0, opacity: 1, transition: { duration: T.duration * (1 - T.copyDelay), delay: T.duration * T.copyDelay, ease: T.ease } },
+  exit: (way: Way) => ({ y: -way * T.copyY, opacity: 0, transition: { duration: T.duration * T.copyDelay, ease: T.ease } }),
+}
+const photo: Variants = {
+  enter: (way: Way) => ({ scale: way > 0 ? T.photoApproach : T.photoExit, opacity: 0 }),
+  center: { scale: 1, opacity: 1, transition: { duration: T.duration, ease: T.ease, opacity: { delay: T.duration * T.groundReveal, duration: T.duration * (1 - T.groundReveal), ease: 'linear' } } },
+  exit: (way: Way) => ({ scale: way > 0 ? T.photoExit : T.photoApproach, opacity: 1, transition: { duration: T.duration, ease: T.ease } }),
+}
+const numeral: Variants = {
+  enter: (way: Way) => ({ scale: T.photoApproach, y: way * T.numberY, opacity: 0 }),
+  center: { scale: 1, y: 0, opacity: 1, transition: { duration: T.duration, ease: T.ease } },
+  exit: (way: Way) => ({ scale: way > 0 ? T.numberExit : T.photoApproach, y: -way * T.numberY, opacity: 0, transition: { duration: T.duration * T.revealAt, ease: T.ease } }),
+}
+const portal: Variants = {
+  enter: { opacity: 0, scale: 1 },
+  center: {
+    opacity: [0, 1, 1, 0], scale: [1, 1.24, T.portalScale, T.portalScale],
+    transition: { duration: T.duration, times: [0, T.portalIn, T.revealAt, 1], ease: 'linear' },
+  },
+  exit: { opacity: 0, transition: { duration: 0 } },
+}
+
+function ChapterPage({ chapter, items, name, world, slide, position, total, slideNumber, slidesTotal,
+  direction, motion, previousNumber, measuring }: PageProps) {
+  const present = useIsPresent()
+  const number = String(position).padStart(2, '0')
+  const portalImage = chapter.art ? `url("${chapter.art.src}")` : undefined
+  const headingsId = measuring ? undefined : `${world}-chapter-${slide.id.replaceAll(':', '-')}`
+  const state = motion && !measuring
+  const presenceDirection = usePresenceData() as Way | undefined
+  const travel = presenceDirection ?? direction
+  const a = (variants: Variants) => state ? { variants, custom: travel, initial: previousNumber ? 'enter' : false as const, animate: 'center', exit: 'exit' } : {}
+  const body = (
+    <>
+      {!measuring && <m.div className="story-page-ground" aria-hidden="true" {...a(photo)} />}
+      {chapter.art && !measuring && (
+        <m.figure className="story-page-art" data-product-art={chapter.art.product ? 'true' : undefined} {...a(photo)}>
+          <img src={chapter.art.src} alt={chapter.art.alt} loading="eager" style={{ objectPosition: chapter.art.position ?? 'center' }} />
+        </m.figure>
       )}
+      {chapter.art && !measuring && <m.span className="story-page-caption" {...a(copy)}>{chapter.art.caption}</m.span>}
       <div className="story-page-chrome">
         <span>{name}</span>
-        <span>Chapter {String(position).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
-        <progress aria-label={`${name} case study progress`} max={total} value={position} />
+        <span>Chapter {number} / {String(total).padStart(2, '0')}</span>
+        <progress aria-label={`${name} case study slide progress`} max={slidesTotal} value={slideNumber} />
+        <span className="story-slide-count">Slide {slideNumber} / {slidesTotal}</span>
+        <span className="story-swipe-hint" aria-hidden="true">Swipe / scroll ↑ ↓</span>
       </div>
-      <m.div className="story-page-number" aria-hidden="true" style={layers.number}>{String(position).padStart(2, '0')}</m.div>
-      <m.div className="story-page-copy" style={layers.copy}>
-        <p className="story-page-label">{chapter.label}</p>
-        <h3 id={`${world}-chapter-${index}`}>{chapter.headline}</h3>
-        {chapter.text && <p className="story-page-summary">{chapter.text}</p>}
-        {chapter.details && <div className="story-page-details">{chapter.details}</div>}
+      {!measuring && <m.div className="story-page-number" aria-hidden="true" {...a(numeral)}><span>{number}</span></m.div>}
+      {state && previousNumber && <m.div className="story-page-portal" data-portal aria-hidden="true"
+        style={portalImage ? { '--portal-image': portalImage } as CSSProperties : undefined}
+        variants={portal} initial="enter" animate="center" exit="exit"><span>{previousNumber}</span></m.div>}
+      <m.div className="story-page-copy" {...a(copy)}>
+        <p className="story-page-label" data-story-fixed>{chapter.label}{slide.from > 0 ? ' · continued' : ''}</p>
+        <h3 id={headingsId} data-story-fixed>{chapter.headline}</h3>
+        {chapter.detailHeading && <h4 className="story-detail-heading" data-story-fixed>{chapter.detailHeading}</h4>}
+        {items.map(unit => <UnitView key={unit.key} unit={unit} />)}
       </m.div>
-    </article>
+    </>
   )
+  const common = {
+    className: 'story-page',
+    'data-story-page': slideNumber,
+    'data-story-chapter': slide.chapter + 1,
+    'data-photo': chapter.art ? 'true' : undefined,
+    'aria-labelledby': headingsId,
+  }
+  if (measuring) return <article {...common}>{body}</article>
+  return <m.article {...common} data-active={present ? 'true' : 'false'} aria-hidden={!present} inert={!present}
+    {...a(sheet)}>{body}</m.article>
 }
 
-function MovingChapter(props: PageProps) {
-  const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  // Native position is the source of truth; only the cinematic foreground and art settle a little behind it.
-  const glide = useSpring(scrollYProgress, T.spring)
-  const copyY = useTransform(glide, T.progress, T.textY)
-  const copyOpacity = useTransform(scrollYProgress, T.progress, T.textOpacity)
-  const numberY = useTransform(glide, [0, 0.5, 1], T.numberY)
-  const numberScale = useTransform(glide, [0, 0.5, 1], T.numberScale)
-  const photoY = useTransform(glide, [0, 1], T.photoY)
-  const productY = useTransform(glide, T.progress, T.productY)
-  const productOpacity = useTransform(scrollYProgress, T.progress, T.productOpacity)
-  return <ChapterPage {...props} pageRef={ref} layers={{
-    photo: props.chapter.art?.product ? { y: productY, opacity: productOpacity } : { y: photoY, scale: T.photoScale },
-    number: { y: numberY, scale: numberScale },
-    copy: { y: copyY, opacity: copyOpacity },
-  }} />
-}
-
+/**
+ * The fixed-height deck mirrors TimeDrive's one gesture / one stop, independent copy and image planes, and cover cut.
+ * The surrounding portfolio is still an ordinary page. We capture input only while this deck is in view.
+ */
 export function ScrollStory({ world, name, accent, chapters, offset = 0, total = chapters.length }: {
   world: string; name: string; accent: string; chapters: ScrollChapter[]; offset?: number; total?: number
 }) {
-  const on = useMotionOn()
-  const Page = on ? MovingChapter : ChapterPage
+  const motion = useMotionOn()
+  const units = useMemo(() => chapters.map(unitsFor), [chapters])
+  const [slides, setSlides] = useState<Slide[]>(() => initialSlides(units))
+  const [index, setIndex] = useState(0)
+  const [way, setWay] = useState<Way>(1)
+  const [previousNumber, setPreviousNumber] = useState<string>()
+  const [flow, setFlow] = useState(false)
+  const deck = useRef<HTMLDivElement>(null)
+  const measure = useRef<HTMLDivElement>(null)
+  const busy = useRef(0)
+  const live = useRef({ index, slides, motion, flow })
+  live.current = { index, slides, motion, flow }
+
+  // Measure the exact typography at this viewport, then partition whole sentences / semantic detail items.
+  // Measurement remains outside the accessibility tree. In an unusually short/zoomed viewport, expose the
+  // whole story in normal page flow instead of forcing a clipped or nested scroll pane.
+  useLayoutEffect(() => {
+    const holder = measure.current
+    const stage = deck.current
+    if (!holder || !stage) return
+    const paginate = () => {
+      const current = live.current.slides[live.current.index]
+      const pages: Slide[] = []
+      let needsFlow = false
+      Array.from(holder.querySelectorAll<HTMLElement>('.story-page')).forEach((page, chapter) => {
+        const chrome = page.querySelector<HTMLElement>('.story-page-chrome')!
+        const body = page.querySelector<HTMLElement>('.story-page-copy')!
+        const labels = Array.from(body.querySelectorAll<HTMLElement>(':scope > [data-story-fixed]'))
+        const atoms = Array.from(body.querySelectorAll<HTMLElement>(':scope > [data-story-unit]'))
+        const css = getComputedStyle(page)
+        const gap = parseFloat(getComputedStyle(body).rowGap) || 0
+        const fixed = labels.reduce((sum, label) => sum + label.offsetHeight, 0) + gap * Math.max(0, labels.length - 1)
+        const limit = page.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom)
+          - chrome.offsetHeight - (parseFloat(css.rowGap) || 0) - T.fitTolerance
+        let from = 0
+        let used = fixed
+        if (fixed > limit) needsFlow = true
+        atoms.forEach((atom, at) => {
+          const height = atom.offsetHeight + gap
+          if (fixed + height > limit) needsFlow = true
+          if (at > from && used + height > limit) {
+            pages.push(slideFor(chapter, from, at))
+            from = at
+            used = fixed
+          }
+          used += height
+        })
+        pages.push(slideFor(chapter, from, atoms.length))
+      })
+      const next = needsFlow ? allSlides(units) : pages
+      if (!next.length) return
+      const nextIndex = current ? Math.max(0, next.findIndex(s => s.chapter === current.chapter && s.from <= current.from && (s.to > current.from || s.from === s.to))) : 0
+      setFlow(needsFlow)
+      setSlides(old => old.map(s => s.id).join('|') === next.map(s => s.id).join('|') ? old : next)
+      setIndex(nextIndex)
+      if (live.current.slides.map(s => s.id).join('|') !== next.map(s => s.id).join('|')) {
+        setPreviousNumber(undefined)
+        busy.current = 0
+      }
+    }
+    paginate()
+    const observer = new ResizeObserver(paginate)
+    observer.observe(holder)
+    const fontDone = () => paginate()
+    document.fonts?.addEventListener('loadingdone', fontDone)
+    return () => { observer.disconnect(); document.fonts?.removeEventListener('loadingdone', fontDone) }
+  }, [units])
+
+  const step = useCallback((direction: Way) => {
+    const current = live.current
+    const to = current.index + direction
+    if (current.flow || to < 0 || to >= current.slides.length || performance.now() < busy.current) return false
+    const old = current.slides[current.index]
+    setPreviousNumber(String(offset + old.chapter + 1).padStart(2, '0'))
+    setWay(direction)
+    busy.current = performance.now() + (current.motion ? T.duration * 1000 : T.reducedLock)
+    live.current = { ...current, index: to }
+    setIndex(to)
+    return true
+  }, [offset])
+
+  useEffect(() => {
+    const stage = deck.current
+    if (!stage) return
+    const aligned = () => {
+      if (live.current.flow) return false
+      const box = stage.getBoundingClientRect()
+      const nav = document.querySelector<HTMLElement>('body > #root > header, header')
+      const top = nav?.getBoundingClientRect().bottom ?? 0
+      const bottom = window.visualViewport?.height ?? window.innerHeight
+      return Math.abs(box.top - top) <= T.alignTolerance && box.bottom <= bottom + T.alignTolerance
+    }
+    const canStep = (direction: Way) => {
+      const { index, slides } = live.current
+      return direction > 0 ? index < slides.length - 1 : index > 0
+    }
+
+    let wheelAt = -Infinity, wheelDelta = 0, wheelCaptured = false, wheelDone = false
+    const wheel = (event: WheelEvent) => {
+      if (!aligned() || event.ctrlKey || interactive(event.target) || selectedText()) return
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+      const now = performance.now()
+      const rested = now - wheelAt > T.gestureRest
+      if (rested) { wheelDelta = 0; wheelDone = false; wheelCaptured = false }
+      wheelAt = now
+      if (wheelCaptured && wheelDone) { event.preventDefault(); return }
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1)
+      if (!delta) return
+      const direction = delta > 0 ? 1 : -1
+      if (!wheelCaptured && !canStep(direction) && now >= busy.current) return
+      wheelCaptured = true
+      event.preventDefault()
+      if (now < busy.current) { wheelDone = true; return }
+      wheelDelta += delta
+      if (!wheelDone && Math.abs(wheelDelta) >= T.wheelThreshold) {
+        wheelDone = true
+        step(wheelDelta > 0 ? 1 : -1)
+      }
+    }
+
+    let touch: { x: number; y: number; captured: boolean; direction?: Way } | null = null
+    const start = (event: TouchEvent) => {
+      if (!aligned() || event.touches.length !== 1 || interactive(event.target) || selectedText()) { touch = null; return }
+      touch = { x: event.touches[0].clientX, y: event.touches[0].clientY, captured: false }
+    }
+    const move = (event: TouchEvent) => {
+      if (!touch || event.touches.length !== 1) { touch = null; return }
+      const dx = event.touches[0].clientX - touch.x
+      const dy = event.touches[0].clientY - touch.y
+      const primary = Math.abs(dy) >= Math.abs(dx) ? dy : dx
+      if (Math.abs(primary) < T.touchIntent) return
+      const direction = primary < 0 ? 1 : -1
+      if (!touch.captured && !canStep(direction) && performance.now() >= busy.current) { touch = null; return }
+      touch.captured = true
+      touch.direction = direction
+      if (event.cancelable) event.preventDefault()
+    }
+    const end = (event: TouchEvent) => {
+      const started = touch
+      touch = null
+      if (!started?.captured || !event.changedTouches.length) return
+      const { clientX, clientY } = event.changedTouches[0]
+      const dx = clientX - started.x, dy = clientY - started.y
+      const primary = Math.abs(dy) >= Math.abs(dx) ? dy : dx
+      if (Math.abs(primary) >= T.touchThreshold) {
+        if (event.cancelable) event.preventDefault()
+        step(primary < 0 ? 1 : -1)
+      }
+    }
+    const cancel = () => { touch = null }
+    stage.addEventListener('wheel', wheel, { passive: false })
+    stage.addEventListener('touchstart', start, { passive: true })
+    stage.addEventListener('touchmove', move, { passive: false })
+    stage.addEventListener('touchend', end, { passive: false })
+    stage.addEventListener('touchcancel', cancel)
+    return () => {
+      stage.removeEventListener('wheel', wheel)
+      stage.removeEventListener('touchstart', start)
+      stage.removeEventListener('touchmove', move)
+      stage.removeEventListener('touchend', end)
+      stage.removeEventListener('touchcancel', cancel)
+    }
+  }, [step])
+
+  const active = slides[Math.min(index, slides.length - 1)]
+  const page = (slide: Slide, at: number, measuring = false) => <ChapterPage key={slide.id}
+    chapter={chapters[slide.chapter]} items={units[slide.chapter].slice(slide.from, slide.to)}
+    name={name} world={world} slide={slide} position={offset + slide.chapter + 1} total={total}
+    slideNumber={at + 1} slidesTotal={measuring ? 99 : slides.length} direction={way} motion={motion && !flow}
+    previousNumber={measuring || flow ? undefined : previousNumber} measuring={measuring} />
+
   return (
     <div className="story-sequence" data-story-world={world} style={{ '--story-accent': accent } as CSSProperties}>
-      {chapters.map((chapter, i) => <Page chapter={chapter} name={name} world={world} index={i}
-        position={offset + i + 1} total={total} key={`${chapter.label}-${chapter.headline}`} />)}
+      <div ref={measure} className="story-measure" aria-hidden="true" inert>{allSlides(units).map((slide, at) => page(slide, at, true))}</div>
+      <div className="story-deck" ref={deck} data-flow={flow || undefined} data-slide={index + 1} data-slide-total={slides.length}
+        role="region" aria-label={`${name} case study slides`} tabIndex={flow ? undefined : 0}
+        aria-describedby={flow ? undefined : `${world}-swipe-help`}
+        onKeyDown={event => {
+          if (event.repeat || interactive(event.target) || flow) return
+          const direction = ['ArrowDown', 'ArrowRight', 'PageDown'].includes(event.key) ? 1
+            : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(event.key) ? -1 : undefined
+          if (direction && step(direction)) event.preventDefault()
+        }}>
+        <span className="story-sr" id={`${world}-swipe-help`}>Swipe or scroll to turn one slide. You can also use the arrow or page keys. Continue scrolling at the start or end to leave this case study.</span>
+        {flow ? slides.map((slide, at) => page(slide, at)) : (
+          <>
+            <span className="story-sr" role="status" aria-live="polite">Slide {index + 1} of {slides.length}: {active && chapters[active.chapter].headline}</span>
+            <AnimatePresence initial={false} custom={way}>{active && page(active, index)}</AnimatePresence>
+          </>
+        )}
+      </div>
     </div>
   )
 }

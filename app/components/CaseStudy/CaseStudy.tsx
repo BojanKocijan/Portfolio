@@ -292,11 +292,11 @@ function narrativeFor(study: CaseStudyData): ScrollChapter[] {
   })
   if (study.security) chapters.push({
     label: 'Governance', headline: study.security.heading,
-    details: <dl>{study.security.items.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.text}</dd></div>)}</dl>,
+    detailItems: study.security.items.map(item => <dl key={item.title}><div><dt>{item.title}</dt><dd>{item.text}</dd></div></dl>),
   })
   if (study.comparison) chapters.push({
     label: 'Before and after', headline: study.comparison.heading,
-    details: <ul className="story-compare">{study.comparison.rows.map(row => <li key={row.before}>{row.before} → {row.after}</li>)}</ul>,
+    detailItems: study.comparison.rows.map(row => <ul className="story-compare" key={row.before}><li>{row.before} → {row.after}</li></ul>),
   })
   chapters.push({
     label: study.status === 'archived' ? 'The decision to stop' : 'The outcome',

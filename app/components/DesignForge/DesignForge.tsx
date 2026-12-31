@@ -1,7 +1,7 @@
 import { designForge } from '../../content'
 import { Reveal } from '../Reveal'
 import { ScrollStory } from '../ScrollStory/ScrollStory'
-import { Actions, Coffee, CoffeeLink, Group, GroupTitle, HabitChips, Label, Panel, Section, SkillChips, Stat, Stats, Support, SupportTitle, Title } from './DesignForge.styles'
+import { Actions, Coffee, CoffeeLink, HabitChips, Label, Panel, Section, SkillChips, Stat, Stats, Support, SupportTitle, Title } from './DesignForge.styles'
 
 export function DesignForge() {
   return (
@@ -26,9 +26,9 @@ export function DesignForge() {
       </Section>
       <ScrollStory world="charterline" name={designForge.name} accent="#b7c5ff" chapters={[
         { label: 'The purpose', headline: 'A shared way to work', text: designForge.text },
-        { label: 'The decisions', headline: 'Rules before code', details: <ul>{designForge.rules.map(rule => <li key={rule}>{rule}</li>)}</ul> },
-        { label: 'Product craft', headline: 'Reusable skills', details: <Group><GroupTitle>Skills</GroupTitle><SkillChips>{designForge.skills.map(skill => <span key={skill}>{skill}</span>)}</SkillChips></Group> },
-        { label: 'Accountability', headline: 'People retain authority', details: <Group><GroupTitle>How the work stays accountable</GroupTitle><HabitChips>{designForge.habits.map(habit => <span key={habit}>{habit}</span>)}</HabitChips></Group> },
+        { label: 'The decisions', headline: 'Rules before code', detailItems: designForge.rules.map(rule => <ul key={rule}><li>{rule}</li></ul>) },
+        { label: 'Product craft', headline: 'Reusable skills', detailHeading: 'Skills', detailItems: designForge.skills.map(skill => <SkillChips key={skill}><span>{skill}</span></SkillChips>) },
+        { label: 'Accountability', headline: 'People retain authority', detailHeading: 'How the work stays accountable', detailItems: designForge.habits.map(habit => <HabitChips key={habit}><span>{habit}</span></HabitChips>) },
         { label: 'The outcome', headline: 'A portable working method', text: designForge.outcome },
       ]} />
     </section>
