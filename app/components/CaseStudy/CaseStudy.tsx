@@ -282,7 +282,7 @@ export function CaseStudy({ study, chapter }: CaseStudyProps) {
         {study.id === "digitalai" && <ProjectBackdrop world={study.id} />}
         <SceneHead>
           <Index $accent={accent}>{chapter ? (chapter === 1 ? '04 — Case study · Chapter 01' : `Chapter 0${chapter} · ${study.status === 'archived' ? 'Archived experiment' : 'Concept'}`) : `${study.index} — Case study`}</Index>
-          <Name as={chapter && chapter > 1 ? 'h3' : 'h2'} id={chapter === 1 ? 'home-remodeling-title' : undefined} aria-label={chapter === 1 ? 'FrankBeam — Home Remodeling Ecosystem' : undefined} ref={nameRef}>{chapter === 1 ? <><GlyphStack text="FrankBeam" /><span className="case-subtitle"><GlyphStack text="Home Remodeling Ecosystem" /></span></> : <GlyphStack text={chapter === 3 ? 'FrankBeam: contractor workflow' : study.name} />}</Name>
+          <Name as={chapter && chapter > 1 ? 'h3' : 'h2'} id={chapter === 1 ? 'home-remodeling-title' : undefined} aria-label={chapter === 1 ? 'FrankBeam — Home Remodeling Ecosystem' : undefined} ref={nameRef}>{chapter === 1 ? <><GlyphStack text="FrankBeam" /><span className="case-subtitle"><GlyphStack text="Home Remodeling Ecosystem" /></span></> : chapter === 3 ? <><GlyphStack text='FrankBeam' /><span className='case-subtitle'><GlyphStack text='Contractor workflow' /></span></> : <GlyphStack text={study.name} />}</Name>
           <Tagline>{chapter === 1 ? 'One remodeling journey: visual outcome, planning, delivery and payment.' : study.tagline}</Tagline>
           <Role>{chapter === 1 ? 'Room Transformations · Visual outcome · Archived umbrella vision' : study.role}</Role>
           {study.note && <Note>{study.note}</Note>}
