@@ -10,8 +10,6 @@ export function DesignForge() {
         <Reveal>
           <Label>{designForge.label}</Label>
           <Title>{designForge.name}: {designForge.title}</Title>
-          <Text>{designForge.text}</Text>
-          <Text>{designForge.outcome}</Text>
           <Stats>
             {designForge.stats.map((s) => (
               <Stat key={s.label}>
@@ -20,6 +18,8 @@ export function DesignForge() {
               </Stat>
             ))}
           </Stats>
+          <Text>{designForge.text}</Text>
+          <Text>{designForge.outcome}</Text>
           <Actions>
             <CoffeeLink
               href={designForge.coffee.url}
@@ -36,13 +36,10 @@ export function DesignForge() {
           <Group>
             <GroupTitle>Rules</GroupTitle>
             <Laws>
-              {designForge.rules.map((rule, i) => (
+              {designForge.rules.map((rule) => (
                 <Law
                   key={rule}
-                  initial={{ opacity: 0, x: 32 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  transition={{ delay: i * 0.08, duration: 0.6, ease }}
+                  initial={false}
                 >
                   {rule}
                 </Law>

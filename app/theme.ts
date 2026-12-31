@@ -1,12 +1,12 @@
 export const colors = {
-  bg: '#07080c',
-  surface: '#0f1118',
-  line: 'rgba(255, 255, 255, 0.1)',
-  text: '#f3f4f8',
-  muted: '#9aa0b4',
-  accent: '#c6ff4d',
-  coachcub: '#ff7a3d',
-  frankbeam: '#6d6cff',
+  bg: '#090d13',
+  surface: '#111722',
+  line: '#344052',
+  text: '#f4f6fb',
+  muted: '#b3bfce',
+  accent: '#9fc5ff',
+  coachcub: '#ff9d55',
+  frankbeam: '#b7a2fa',
 }
 
 export const fonts = {
